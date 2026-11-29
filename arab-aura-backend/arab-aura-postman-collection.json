@@ -800,6 +800,17 @@
               "path": ["ai", "check-duplicate"]
             }
           }
+        },
+        {
+          "name": "Get Empirical ResNet-50 Model Evaluation Metrics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/model-metrics",
+              "host": ["{{baseUrl}}"],
+              "path": ["ai", "model-metrics"]
+            }
+          }
         }
       ]
     },

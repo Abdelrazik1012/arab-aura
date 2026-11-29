@@ -137,6 +137,9 @@ export const openApiSpec = {
     "/driver/location": {
       put: { tags: ["Driver"], security: [{ bearerAuth: [] }], summary: "Update driver live GPS coordinates", responses: { "200": { description: "Location updated" } } },
     },
+    "/ai/model-metrics": {
+      get: { tags: ["AI & Computer Vision"], summary: "Empirical ResNet-50 Transfer Learning evaluation metrics (Accuracy, Macro P/R/F1, Confusion Matrix, Latency & Cosine Retrieval)", responses: { "200": { description: "ResNet-50 evaluation report" } } },
+    },
     "/ai/recognize-object": {
       post: { tags: ["AI & Computer Vision"], summary: "Classify uploaded fashion image via ResNet-50 (Python microservice + catalog matcher) & log ObjectRecognition", responses: { "200": { description: "Recognized class, confidence, latency & matching catalog items" } } },
     },

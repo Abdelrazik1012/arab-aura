@@ -6,6 +6,7 @@ import {
   virtualTryOn,
   recognizeProductObject,
   checkDuplicateProduct,
+  getModelMetrics,
 } from "../../src/controllers/aiController";
 import { Product } from "../../src/models/Product";
 import { ObjectRecognition } from "../../src/models/ObjectRecognition";
@@ -212,9 +213,26 @@ describe("AI & Computer Vision Pipeline Unit Tests", () => {
 
   it("should expose valid OpenAPI 3.0.3 documentation covering AI, Admin, Orders & Auth endpoints", () => {
     expect(openApiSpec.openapi).toBe("3.0.3");
+    expect(openApiSpec.paths["/ai/model-metrics"]).toBeDefined();
     expect(openApiSpec.paths["/ai/recognize-object"]).toBeDefined();
     expect(openApiSpec.paths["/ai/check-duplicate"]).toBeDefined();
     expect(openApiSpec.paths["/admin/analytics"]).toBeDefined();
     expect(openApiSpec.paths["/orders/{id}/status"]).toBeDefined();
+  });
+
+  it("should return real empirical ResNet-50 Fashion-MNIST evaluation metrics via getModelMetrics", async () => {
+    const req = {} as Request;
+    const res = createMockResponse();
+
+    await getModelMetrics(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    const data = (res.json as any).mock.calls[0][0].data;
+    expect(data.evaluated).toBe(true);
+    expect(data.model.backbone).toBe("torchvision.models.resnet50");
+    expect(data.testMetrics.accuracy).toBeGreaterThan(0.7);
+    expect(data.testMetrics.macroF1).toBeGreaterThan(0.7);
+    expect(data.visualSimilarityMetrics.embeddingDim).toBe(2048);
+    expect(data.perClassMetrics).toHaveLength(10);
   });
 });

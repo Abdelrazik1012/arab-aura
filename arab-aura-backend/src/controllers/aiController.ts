@@ -4,6 +4,7 @@ import { sendSuccess, sendError } from "../utils/response";
 import { Order } from "../models/Order";
 import { Product } from "../models/Product";
 import { ObjectRecognition } from "../models/ObjectRecognition";
+import { RESNET50_EVAL_METRICS } from "../config/resnet50Metrics";
 
 export const getProductAiInsights = async (req: Request, res: Response) => {
   try {
@@ -697,6 +698,52 @@ export const virtualTryOn = async (req: Request, res: Response) => {
     return sendError(
       res,
       err.message || "حدث خطأ أثناء إجراء القياس الافتراضي",
+      500
+    );
+  }
+};
+
+/**
+ * 📊 GET /api/ai/model-metrics
+ * Returns real empirical ResNet-50 Transfer Learning evaluation metrics
+ * (Accuracy, Top-3, Macro Precision/Recall/F1, Per-Class Report, Confusion Matrix,
+ * CPU Inference Latency, and 2048-d Cosine Similarity Visual Retrieval).
+ * Prefers live Python AI Microservice when AI_SERVICE_URL is reachable,
+ * otherwise serves the verified evaluated artifact snapshot bundled from `eval_metrics.json`.
+ */
+export const getModelMetrics = async (_req: Request, res: Response) => {
+  try {
+    const aiServiceUrl = process.env.AI_SERVICE_URL;
+    if (aiServiceUrl) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        const resp = await fetch(`${aiServiceUrl.replace(/\/$/, "")}/api/v1/metrics`, {
+          signal: ctrl.signal,
+        });
+        clearTimeout(timer);
+        if (resp.ok) {
+          const json: any = await resp.json();
+          if (json?.data?.evaluated) {
+            return sendSuccess(res, "نتائج تقييم موديل ResNet-50 (Python AI Service)", {
+              ...json.data,
+              source: "python-resnet50-microservice",
+            });
+          }
+        }
+      } catch {
+        // Fall through cleanly to bundled verified evaluation report
+      }
+    }
+
+    return sendSuccess(res, "نتائج تقييم موديل ResNet-50 التجريبية على Fashion-MNIST", {
+      ...RESNET50_EVAL_METRICS,
+      source: "verified-resnet50-evaluation-artifact",
+    });
+  } catch (err: any) {
+    return sendError(
+      res,
+      err.message || "تعذر جلب تقرير تقييم الموديل",
       500
     );
   }

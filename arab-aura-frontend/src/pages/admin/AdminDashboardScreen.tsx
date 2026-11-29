@@ -25,11 +25,20 @@ export const AdminDashboardScreen: React.FC = () => {
   const { orders } = usePlatform();
   const [liveStats, setLiveStats] = useState<any>(null);
   const [liveAnalytics, setLiveAnalytics] = useState<any>(null);
+  const [modelMetrics, setModelMetrics] = useState<any>(null);
   const [liveRecentUsers, setLiveRecentUsers] = useState<any[]>([]);
   const [livePendingBrands, setLivePendingBrands] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchAdminLive = async () => {
+      try {
+        const metricsRes = await api.get("/ai/model-metrics");
+        if (metricsRes.data?.data) {
+          setModelMetrics(metricsRes.data.data);
+        }
+      } catch {
+        // non-blocking
+      }
       if (!localStorage.getItem("auth_token")) return;
       try {
         const [statsRes, usersRes, brandsRes, analyticsRes] = await Promise.allSettled([
@@ -658,6 +667,124 @@ export const AdminDashboardScreen: React.FC = () => {
                     {isRtl ? "لا توجد عمليات مسح صور مسجلة بعد" : "No AI visual scans logged yet"}
                   </p>
                 )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 🧠 تقرير تقييم موديل ResNet-50 التجريبي (Empirical Transfer Learning Evaluation) */}
+      {modelMetrics?.evaluated && (
+        <div
+          className={`p-6 rounded-2xl border transition shadow-sm space-y-5 ${
+            isDarkMode
+              ? "bg-slate-900 border-slate-800"
+              : "bg-white border-slate-200"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h3 className="font-black text-base flex items-center gap-2">
+                <span>🧠</span>
+                <span>
+                  {isRtl
+                    ? "نتائج تقييم موديل ResNet-50 التجريبية (Fashion-MNIST Transfer Learning)"
+                    : "Empirical ResNet-50 Transfer Learning Evaluation (Fashion-MNIST)"}
+                </span>
+              </h3>
+              <p className="text-xs opacity-65 mt-0.5 font-mono">
+                {modelMetrics.model?.backbone} ({modelMetrics.model?.pretrainedWeights}) •{" "}
+                {modelMetrics.model?.embeddingDim}-d L2 Embeddings •{" "}
+                {modelMetrics.dataset?.unseenTestSamples} {isRtl ? "صورة اختبار غير مرئية" : "Unseen Test Images"}
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono">
+              PyTorch {modelMetrics.model?.pytorchVersion} • CPU {modelMetrics.inferenceLatency?.meanMs} ms/img
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className={`p-3.5 rounded-xl border ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <span className="text-[11px] opacity-60 block font-bold">{isRtl ? "دقة الاختبار" : "Test Accuracy"}</span>
+              <span className="text-xl font-black text-emerald-500 font-mono mt-1 block">
+                {modelMetrics.testMetrics?.accuracyPercent}%
+              </span>
+            </div>
+            <div className={`p-3.5 rounded-xl border ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <span className="text-[11px] opacity-60 block font-bold">{isRtl ? "دقة Top-3" : "Top-3 Accuracy"}</span>
+              <span className="text-xl font-black text-cyan-400 font-mono mt-1 block">
+                {modelMetrics.testMetrics?.top3AccuracyPercent}%
+              </span>
+            </div>
+            <div className={`p-3.5 rounded-xl border ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <span className="text-[11px] opacity-60 block font-bold">Macro Precision</span>
+              <span className="text-xl font-black text-indigo-400 font-mono mt-1 block">
+                {modelMetrics.testMetrics?.macroPrecisionPercent}%
+              </span>
+            </div>
+            <div className={`p-3.5 rounded-xl border ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <span className="text-[11px] opacity-60 block font-bold">Macro Recall</span>
+              <span className="text-xl font-black text-amber-400 font-mono mt-1 block">
+                {modelMetrics.testMetrics?.macroRecallPercent}%
+              </span>
+            </div>
+            <div className={`p-3.5 rounded-xl border ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <span className="text-[11px] opacity-60 block font-bold">Macro F1-Score</span>
+              <span className="text-xl font-black text-rose-400 font-mono mt-1 block">
+                {modelMetrics.testMetrics?.macroF1Percent}%
+              </span>
+            </div>
+            <div className={`p-3.5 rounded-xl border ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <span className="text-[11px] opacity-60 block font-bold">{isRtl ? "استرجاع البحث البصري Top-5" : "Visual Search R@5"}</span>
+              <span className="text-xl font-black text-violet-400 font-mono mt-1 block">
+                {((modelMetrics.visualSimilarityMetrics?.top5VisualSearchRecall || 0) * 100).toFixed(1)}%
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+            <div className={`p-4 rounded-xl border space-y-2 ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <h4 className="font-black text-cyan-400">
+                {isRtl ? "📐 فصل المتجهات (2048-d Cosine Similarity)" : "📐 2048-d Cosine Similarity Separation"}
+              </h4>
+              <div className="flex justify-between">
+                <span className="opacity-70">{isRtl ? "تشابه نفس الفئة (Intra-Class)" : "Intra-Class Cosine"}</span>
+                <span className="font-mono font-bold text-emerald-400">{modelMetrics.visualSimilarityMetrics?.meanIntraClassCosine}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="opacity-70">{isRtl ? "تشابه فئات مختلفة (Inter-Class)" : "Inter-Class Cosine"}</span>
+                <span className="font-mono font-bold text-rose-400">{modelMetrics.visualSimilarityMetrics?.meanInterClassCosine}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="opacity-70">{isRtl ? "هامش الفصل (Separation Margin)" : "Separation Margin"}</span>
+                <span className="font-mono font-bold text-amber-400">+{modelMetrics.visualSimilarityMetrics?.separationMargin}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="opacity-70">{isRtl ? "زمن الاستنتاج المتوسط / الوسيط" : "Mean / Median Latency"}</span>
+                <span className="font-mono font-bold">
+                  {modelMetrics.inferenceLatency?.meanMs}ms / {modelMetrics.inferenceLatency?.medianMs}ms
+                </span>
+              </div>
+            </div>
+
+            <div className={`lg:col-span-2 p-4 rounded-xl border overflow-x-auto ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <h4 className="font-black text-indigo-400 mb-2">
+                {isRtl ? "📋 أداء كل فئة أزياء (Per-Class Classification Report)" : "📋 Per-Class Fashion Classification Report"}
+              </h4>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                {(modelMetrics.perClassMetrics || []).map((cls: any) => (
+                  <div
+                    key={cls.classId}
+                    className={`p-2 rounded-lg border text-[11px] ${
+                      isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
+                    }`}
+                  >
+                    <div className="font-black truncate">{isRtl ? cls.labelAr : cls.labelEn}</div>
+                    <div className="font-mono text-[10px] opacity-75 mt-0.5">
+                      F1: <span className="text-emerald-400 font-bold">{(cls.f1Score * 100).toFixed(1)}%</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

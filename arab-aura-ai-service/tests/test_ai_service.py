@@ -38,6 +38,13 @@ class TestFashionVisionEngine(unittest.TestCase):
         self.assertEqual(res["categorySlug"], "men_tshirts")
         self.assertIn("Polo", res["objectName"])
 
+    def test_eval_metrics_loaded_from_empirical_artifact(self):
+        metrics = self.engine.get_eval_metrics()
+        self.assertTrue(metrics.get("evaluated"))
+        self.assertGreater(metrics["testMetrics"]["accuracy"], 0.70)
+        self.assertEqual(metrics["visualSimilarityMetrics"]["embeddingDim"], EMBEDDING_DIM)
+        self.assertEqual(len(metrics["perClassMetrics"]), 10)
+
 
 if __name__ == "__main__":
     unittest.main()

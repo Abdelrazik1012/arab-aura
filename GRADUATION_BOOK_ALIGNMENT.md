@@ -38,11 +38,17 @@ Matches **Book Section 3.4.4 (Functional Requirements) & Section 4.4–4.8**:
 
 ---
 
-## 4. Measured Benchmarks & Automated Test Coverage
-- **Automated Tests:**
-  - Backend (Vitest): **38/38 passing** (RBAC, AI Pipeline, Auth & Wallet, Collector Hub, Order Lifecycle, Social Scraping, Admin Management).
+## 4. Measured Benchmarks, Empirical ResNet-50 Evaluation & Automated Test Coverage
+- **Empirical PyTorch ResNet-50 (`IMAGENET1K_V2`) Evaluation on Official Fashion-MNIST (`arab-aura-ai-service/artifacts/eval_metrics.json`):**
+  - **Test Accuracy (300 unseen stratified test images):** **82.33%** (**Top-3 Accuracy: 97.00%**)
+  - **Macro Precision / Recall / F1-Score:** **81.90%** / **82.33%** / **81.53%**
+  - **2048-d Cosine Similarity Visual Retrieval:** Intra-class **0.7375** vs Inter-class **0.5996** (**+0.1378 margin**), **Recall@5 = 94.00%**
+  - **CPU Single-Image Inference Latency (224×224 RGB):** **211.36 ms** mean (**197.78 ms** median)
+  - **Generated Artifacts:** `confusion_matrix.png`, `learning_curves.png`, `eval_metrics.json`, `resnet50_fashion_head.pt` (served live via `GET /api/ai/model-metrics` and displayed in `AdminDashboardScreen.tsx`).
+- **Automated Tests (68/68 Passing):**
+  - Backend (Vitest): **43/43 passing** (RBAC, Order State Machine, AI Pipeline & Model Metrics, Auth & Wallet, Collector Hub, Order Lifecycle, Social Scraping, Admin Management, OpenAPI Spec).
   - Frontend (Vitest + RTL): **20/20 passing** (Cart & Checkout, User Isolation, Theme/Dark Mode, RTL/LTR Language, AI Service, Admin Session & Profile).
-  - AI Microservice (Python `unittest`): **3/3 passing** (Cosine Similarity math, 2048-d L2-normalized embeddings, Duplicate Detection).
+  - AI Microservice (Python `unittest`): **5/5 passing** (Cosine Similarity math, 2048-d L2-normalized embeddings, Duplicate Detection, Polo vs Shirt classification, Empirical `eval_metrics.json` validation).
 - **Live Vercel Production API Latency:**
   - `POST /api/ai/product-insights`: ~392 ms
   - `POST /api/ai/virtual-tryon`: ~396 ms

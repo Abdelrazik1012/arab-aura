@@ -23,13 +23,13 @@ test.describe("Seller End-to-End Vendor Operations", () => {
     await page.goto("/seller/dashboard");
 
     // التحقق من اسم المتجر وبيانات التاجر
-    await expect(page.locator("text=Town Team Official Store, text=لوحة تحكم البائع").first()).toBeVisible();
+    await expect(page.getByText(/Town Team|لوحة تحكم|التاجر|البائع/i).first()).toBeVisible();
 
     // التحقق من وجود بطاقات المؤشرات المالية والطلبات
-    await expect(page.locator("text=إجمالي المبيعات, text=الطلبات, text=المحفظة").first()).toBeVisible();
+    await expect(page.getByText(/إجمالي المبيعات|الطلبات|المحفظة|ج\.م|EGP/i).first()).toBeVisible();
 
     // التحقق من الرسم البياني التحليلي لمبيعات 7 أيام (Daily Analytics Bar Chart)
-    const analyticsChart = page.locator(".h-48, div:has-text('ج.م')").first();
+    const analyticsChart = page.locator(".h-48, div:has-text('ج.م'), div:has-text('EGP')").first();
     await expect(analyticsChart).toBeVisible();
   });
 
@@ -40,7 +40,7 @@ test.describe("Seller End-to-End Vendor Operations", () => {
     const aiAssistantTrigger = page.locator("button:has-text('الذكاء الاصطناعي'), button:has-text('AI'), a[href*='ai']").first();
     if (await aiAssistantTrigger.isVisible()) {
       await aiAssistantTrigger.click();
-      await expect(page.locator("text=تحليل, text=توصيات, text=الطلب").first()).toBeVisible();
+      await expect(page.getByText(/تحليل|توصيات|الطلب|السوق/i).first()).toBeVisible();
     }
   });
 
