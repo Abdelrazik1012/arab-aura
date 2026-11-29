@@ -33,6 +33,11 @@ class TestFashionVisionEngine(unittest.TestCase):
         self.assertTrue(matches[0]["isPotentialDuplicate"])
         self.assertAlmostEqual(matches[0]["cosineSimilarity"], 1.0, places=3)
 
+    def test_polo_shirt_classifies_as_tshirt_not_formal_shirt(self):
+        res = self.engine.predict(category_hint="Polo Shirt")
+        self.assertEqual(res["categorySlug"], "men_tshirts")
+        self.assertIn("Polo", res["objectName"])
+
 
 if __name__ == "__main__":
     unittest.main()

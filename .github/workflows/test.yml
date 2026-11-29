@@ -69,6 +69,31 @@ jobs:
         run: npm run build
 
   # ========================================================
+  # 2B. AI Vision Microservice Unit Tests (Python ResNet-50)
+  # ========================================================
+  ai-service-tests:
+    name: AI Microservice Tests (ResNet-50 & Cosine Similarity)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: arab-aura-ai-service
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Lightweight Test Dependencies
+        run: pip install requests numpy
+
+      - name: Run AI Vision & Similarity Unit Tests
+        run: python -m unittest discover -s tests -v
+
+  # ========================================================
   # 3. Playwright E2E Multi-Device & Localization Matrix
   # ========================================================
   e2e-matrix:

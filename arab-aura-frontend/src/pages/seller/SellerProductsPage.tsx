@@ -263,6 +263,27 @@ export const SellerProductsPage: React.FC = () => {
   });
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [dupChecking, setDupChecking] = useState(false);
+  const [dupResult, setDupResult] = useState<any>(null);
+
+  const handleCheckDuplicate = async () => {
+    if (!form.title.trim()) return;
+    setDupChecking(true);
+    setDupResult(null);
+    try {
+      const res = await api.post("/ai/check-duplicate", {
+        title: form.title.trim(),
+        category: form.category,
+      });
+      if (res.data?.success && res.data?.data) {
+        setDupResult(res.data.data);
+      }
+    } catch {
+      setDupResult({ hasPotentialDuplicate: false, matches: [], inferenceTimeMs: 0 });
+    } finally {
+      setDupChecking(false);
+    }
+  };
 
   const handleAddProduct = (e: React.FormEvent) => {
     e.preventDefault();
@@ -659,10 +680,44 @@ export const SellerProductsPage: React.FC = () => {
                   required
                   type="text"
                   value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  onChange={(e) => {
+                    setForm({ ...form, title: e.target.value });
+                    setDupResult(null);
+                  }}
                   className="w-full p-2.5 border rounded-lg bg-white text-slate-900 border-slate-300 dark:bg-slate-950 dark:text-white dark:border-slate-800"
                   placeholder="مثال: قميص أبيض كاجوال قطن"
                 />
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={dupChecking || !form.title.trim()}
+                    onClick={handleCheckDuplicate}
+                    className="px-2.5 py-1 rounded-lg bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-400 border border-indigo-500/30 font-bold text-[11px] transition cursor-pointer disabled:opacity-40"
+                  >
+                    {dupChecking
+                      ? isRtl
+                        ? "جاري فحص التشابه..."
+                        : "Checking Cosine Similarity..."
+                      : isRtl
+                        ? "🔍 فحص التكرار بالذكاء الاصطناعي (Cosine Similarity)"
+                        : "🔍 Check Duplicate (AI Cosine Similarity)"}
+                  </button>
+                  {dupResult && (
+                    <span
+                      className={`text-[11px] font-bold ${
+                        dupResult.hasPotentialDuplicate ? "text-amber-500" : "text-emerald-500"
+                      }`}
+                    >
+                      {dupResult.hasPotentialDuplicate
+                        ? isRtl
+                          ? `⚠️ يوجد منتج مشابه (${Math.round((dupResult.duplicates?.[0]?.cosineSimilarity || 0) * 100)}%)`
+                          : `⚠️ Similar item found (${Math.round((dupResult.duplicates?.[0]?.cosineSimilarity || 0) * 100)}%)`
+                        : isRtl
+                          ? `✓ منتج فريد (لا يوجد تكرار • ${dupResult.inferenceTimeMs}ms)`
+                          : `✓ Unique product (${dupResult.inferenceTimeMs}ms)`}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

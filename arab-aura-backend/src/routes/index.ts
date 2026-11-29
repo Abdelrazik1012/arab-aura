@@ -9,6 +9,7 @@ import driverRoutes from "./driverRoutes";
 import aiRoutes from "./aiRoutes";
 import walletRoutes from "./walletRoutes";
 import adminRoutes from "./adminRoutes";
+import docsRoutes from "./docsRoutes";
 
 const router = Router();
 
@@ -21,6 +22,7 @@ router.use("/driver", driverRoutes);
 router.use("/ai", aiRoutes);
 router.use("/wallet", walletRoutes);
 router.use("/admin", adminRoutes);
+router.use("/", docsRoutes);
 
 // Health check endpoint
 router.get("/health", (_req, res) => {

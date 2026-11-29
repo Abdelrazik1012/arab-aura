@@ -304,7 +304,15 @@ export const recognizeProductObject = async (req: Request, res: Response) => {
     // 2B. التصنيف المدمج عند غياب خدمة Python Microservice
     if (engine === "node-catalog-classifier") {
       const hint = `${categoryHint || ""} ${imageUrl || ""}`.toLowerCase();
-      if (hint.includes("shoe") || hint.includes("sneaker") || hint.includes("حذاء") || hint.includes("كوتشي")) {
+      // فحص البولو والتيشيرت قبل القميص حتى لا يُصنّف "Polo Shirt" كقميص رسمي
+      if (hint.includes("polo") || hint.includes("t-shirt") || hint.includes("tshirt") || hint.includes("بولو") || hint.includes("تيشيرت")) {
+        const isWomen = hint.includes("women") || hint.includes("حريمي");
+        detectedObjectName = isWomen ? "Women Cotton T-Shirt" : "Polo / Cotton T-Shirt";
+        detectedCategory = isWomen ? "تيشيرتات حريمي" : "تيشيرتات رجالي";
+        categorySlug = isWomen ? "women_tshirts" : "men_tshirts";
+        confidence = 0.962;
+        detectedLabels = ["Polo Shirt", "Egyptian Cotton", "Casual", isWomen ? "Womenswear" : "Menswear"];
+      } else if (hint.includes("shoe") || hint.includes("sneaker") || hint.includes("حذاء") || hint.includes("كوتشي")) {
         detectedObjectName = "Leather Sneakers / Casual Shoes";
         detectedCategory = hint.includes("women") || hint.includes("حريمي") ? "أحذية حريمي" : "أحذية رجالي";
         categorySlug = hint.includes("women") || hint.includes("حريمي") ? "women_shoes" : "men_shoes";
@@ -488,12 +496,21 @@ export const checkDuplicateProduct = async (req: Request, res: Response) => {
       return denom > 0 ? Number((dot / denom).toFixed(4)) : 0;
     };
 
-    const queryTokens = tokenize(`${title || ""} ${category || ""}`);
+    const queryTitleTokens = tokenize(title || "");
+    const queryCombinedTokens = tokenize(`${title || ""} ${category || ""}`);
     const matches = catalogProducts
       .map((p) => {
-        const candTokens = tokenize(`${p.titleAr || ""} ${p.titleEn || ""} ${p.category || ""}`);
+        const arTokens = tokenize(p.titleAr || "");
+        const enTokens = tokenize(p.titleEn || "");
+        const combinedTokens = tokenize(`${p.titleAr || ""} ${p.titleEn || ""} ${p.category || ""}`);
         const sameImage = Boolean(imageUrl && p.image && imageUrl.trim() === p.image.trim());
-        const score = sameImage ? 1.0 : tokenCosine(queryTokens, candTokens);
+        const score = sameImage
+          ? 1.0
+          : Math.max(
+              tokenCosine(queryTitleTokens, arTokens),
+              tokenCosine(queryTitleTokens, enTokens),
+              tokenCosine(queryCombinedTokens, combinedTokens)
+            );
         return {
           productId: p._id.toString(),
           title: p.titleAr || p.titleEn,

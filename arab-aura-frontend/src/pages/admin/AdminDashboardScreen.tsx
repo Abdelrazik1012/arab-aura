@@ -24,6 +24,7 @@ export const AdminDashboardScreen: React.FC = () => {
 
   const { orders } = usePlatform();
   const [liveStats, setLiveStats] = useState<any>(null);
+  const [liveAnalytics, setLiveAnalytics] = useState<any>(null);
   const [liveRecentUsers, setLiveRecentUsers] = useState<any[]>([]);
   const [livePendingBrands, setLivePendingBrands] = useState<any[]>([]);
 
@@ -31,13 +32,17 @@ export const AdminDashboardScreen: React.FC = () => {
     const fetchAdminLive = async () => {
       if (!localStorage.getItem("auth_token")) return;
       try {
-        const [statsRes, usersRes, brandsRes] = await Promise.allSettled([
+        const [statsRes, usersRes, brandsRes, analyticsRes] = await Promise.allSettled([
           api.get("/admin/stats"),
           api.get("/admin/users"),
           api.get("/admin/brands"),
+          api.get("/admin/analytics"),
         ]);
         if (statsRes.status === "fulfilled" && statsRes.value.data?.data) {
           setLiveStats(statsRes.value.data.data);
+        }
+        if (analyticsRes.status === "fulfilled" && analyticsRes.value.data?.data) {
+          setLiveAnalytics(analyticsRes.value.data.data);
         }
         if (usersRes.status === "fulfilled" && Array.isArray(usersRes.value.data?.data)) {
           setLiveRecentUsers(
@@ -568,6 +573,96 @@ export const AdminDashboardScreen: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* 📊 تحليلات قواعد البيانات والذكاء الاصطناعي الحية (MongoDB Aggregations & ResNet-50 Telemetry) */}
+      {liveAnalytics && (
+        <div
+          className={`p-6 rounded-2xl border transition shadow-sm space-y-5 ${
+            isDarkMode
+              ? "bg-slate-900 border-slate-800"
+              : "bg-white border-slate-200"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h3 className="font-black text-base">
+                {isRtl
+                  ? "تحليلات البيانات الحية وقياسات الذكاء الاصطناعي (MongoDB Aggregations)"
+                  : "Live Data Analytics & AI Telemetry (MongoDB Aggregations)"}
+              </h3>
+              <p className="text-xs opacity-60 mt-0.5">
+                {isRtl
+                  ? "بيانات مجمّعة لحظياً من قاعدة البيانات (التوزيع الجغرافي، أعلى البراندات، وأداء محرك ResNet-50)"
+                  : "Real-time aggregation pipelines across governorates, top brands, and ResNet-50 visual recognition"}
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full text-[11px] font-black bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+              AI Scans: {liveAnalytics.aiTelemetry?.totalScans ?? 0} • Avg{" "}
+              {liveAnalytics.aiTelemetry?.avgConfidencePercent ?? 0}% •{" "}
+              {liveAnalytics.aiTelemetry?.avgInferenceTimeMs ?? 0}ms
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* التوزيع الجغرافي للطلبات */}
+            <div className={`p-4 rounded-xl border ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <h4 className="font-black text-xs mb-3 text-amber-400">
+                {isRtl ? "📍 الطلب حسب المحافظة" : "📍 Demand by Governorate"}
+              </h4>
+              <div className="space-y-2 text-xs">
+                {(liveAnalytics.ordersByGovernorate || []).slice(0, 5).map((g: any, idx: number) => (
+                  <div key={idx} className="flex items-center justify-between">
+                    <span className="font-bold">{g.governorate}</span>
+                    <span className="font-mono opacity-80">
+                      {g.ordersCount} ({g.revenue?.toLocaleString()} EGP)
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* أعلى البراندات مبيعاً */}
+            <div className={`p-4 rounded-xl border ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <h4 className="font-black text-xs mb-3 text-emerald-400">
+                {isRtl ? "🏆 أعلى البراندات مبيعاً" : "🏆 Top Selling Brands"}
+              </h4>
+              <div className="space-y-2 text-xs">
+                {(liveAnalytics.topBrands || []).slice(0, 5).map((b: any, idx: number) => (
+                  <div key={idx} className="flex items-center justify-between">
+                    <span className="font-bold">{b.brandName}</span>
+                    <span className="font-mono opacity-80">
+                      {b.unitsSold} pcs • {b.revenue?.toLocaleString()} EGP
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* أكثر القطع التي تعرف عليها الذكاء الاصطناعي */}
+            <div className={`p-4 rounded-xl border ${isDarkMode ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+              <h4 className="font-black text-xs mb-3 text-indigo-400">
+                {isRtl ? "🤖 قياسات محرك التعرف على الصور" : "🤖 AI Vision Recognition Logs"}
+              </h4>
+              <div className="space-y-2 text-xs">
+                {(liveAnalytics.aiTelemetry?.topDetectedObjects || []).length > 0 ? (
+                  liveAnalytics.aiTelemetry.topDetectedObjects.slice(0, 5).map((o: any, idx: number) => (
+                    <div key={idx} className="flex items-center justify-between">
+                      <span className="font-bold truncate max-w-[160px]">{o.objectName}</span>
+                      <span className="font-mono opacity-80">
+                        {o.scans}x ({o.avgConfidencePercent}%)
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="opacity-60">
+                    {isRtl ? "لا توجد عمليات مسح صور مسجلة بعد" : "No AI visual scans logged yet"}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 };

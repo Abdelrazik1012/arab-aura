@@ -1,6 +1,6 @@
 // tests/feature/orderLifecycle.test.ts
 import { describe, it, expect, vi } from "vitest";
-import { createOrder, verifyOtp } from "../../src/controllers/orderController";
+import { createOrder, verifyOtp, updateOrderStatus } from "../../src/controllers/orderController";
 import { Order } from "../../src/models/Order";
 import { User } from "../../src/models/User";
 import { Brand } from "../../src/models/Brand";
@@ -167,5 +167,30 @@ describe("Micro-Hub Logistics & Order Lifecycle Feature Tests", () => {
 
     // Driver fee = 50 + 25 = 75 EGP
     expect(mockDriverUser.walletBalance).toBe(75);
+  });
+
+  it("should enforce Order State Machine and reject invalid transition from delivered back to pending", async () => {
+    const deliveredOrder: any = {
+      _id: "ord-delivered",
+      orderNumber: "ORD-DEL-1",
+      status: "delivered",
+      paymentStatus: "paid",
+      save: vi.fn().mockResolvedValue(true),
+    };
+
+    vi.spyOn(Order, "findOne").mockResolvedValue(deliveredOrder);
+
+    const req = {
+      params: { id: "ORD-DEL-1" },
+      body: { status: "pending" },
+    } as unknown as Request;
+    const res = createMockResponse();
+
+    await updateOrderStatus(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    const body = (res.json as any).mock.calls[0][0];
+    expect(body.success).toBe(false);
+    expect(body.message).toContain("انتقال غير مسموح");
   });
 });

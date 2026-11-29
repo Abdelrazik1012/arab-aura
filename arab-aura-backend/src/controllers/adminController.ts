@@ -5,6 +5,7 @@ import { Order } from "../models/Order";
 import { Product } from "../models/Product";
 import { Brand } from "../models/Brand";
 import { Hub } from "../models/Hub";
+import { ObjectRecognition } from "../models/ObjectRecognition";
 import { sendSuccess, sendError } from "../utils/response";
 import { AuthenticatedRequest } from "../types";
 
@@ -326,5 +327,114 @@ export const updateBrandStatus = async (req: AuthenticatedRequest, res: Response
     return sendSuccess(res, "تم تحديث حالة اعتماد المتجر بنجاح", updated);
   } catch (err: any) {
     return sendError(res, err.message || "حدث خطأ أثناء تحديث حالة المتجر", 500);
+  }
+};
+
+/**
+ * 📈 تحليلات البيانات والذكاء الاصطناعي الحية (MongoDB Aggregation Pipelines)
+ * - توزيع الطلبات حسب المحافظة (Geographic Demand)
+ * - توزيع الطلبات حسب الحالة (Order State Distribution)
+ * - أعلى البراندات مبيعاً (Top Brands Revenue)
+ * - قياسات أداء الذكاء الاصطناعي الحية (AI Telemetry: Scans, Avg Confidence, Avg Latency)
+ */
+export const getAdminAnalytics = async (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const [ordersByStatus, ordersByGovernorate, topBrands, aiStats, topAiCategories] =
+      await Promise.all([
+        Order.aggregate([
+          {
+            $group: {
+              _id: "$status",
+              count: { $sum: 1 },
+              revenue: { $sum: "$totalAmount" },
+            },
+          },
+          { $sort: { count: -1 } },
+        ]),
+        Order.aggregate([
+          {
+            $group: {
+              _id: "$governorate",
+              ordersCount: { $sum: 1 },
+              revenue: { $sum: "$totalAmount" },
+            },
+          },
+          { $sort: { ordersCount: -1 } },
+          { $limit: 10 },
+        ]),
+        Order.aggregate([
+          { $unwind: "$items" },
+          {
+            $group: {
+              _id: "$items.brandName",
+              unitsSold: { $sum: "$items.quantity" },
+              revenue: { $sum: { $multiply: ["$items.unitPrice", "$items.quantity"] } },
+            },
+          },
+          { $sort: { revenue: -1 } },
+          { $limit: 8 },
+        ]),
+        ObjectRecognition.aggregate([
+          {
+            $group: {
+              _id: null,
+              totalScans: { $sum: 1 },
+              avgConfidence: { $avg: "$confidence" },
+              avgInferenceTimeMs: { $avg: "$inferenceTimeMs" },
+            },
+          },
+        ]),
+        ObjectRecognition.aggregate([
+          {
+            $group: {
+              _id: "$objectName",
+              scans: { $sum: 1 },
+              avgConfidence: { $avg: "$confidence" },
+            },
+          },
+          { $sort: { scans: -1 } },
+          { $limit: 6 },
+        ]),
+      ]);
+
+    const aiSummary = aiStats[0] || {
+      totalScans: 0,
+      avgConfidence: 0,
+      avgInferenceTimeMs: 0,
+    };
+
+    return sendSuccess(res, "تحليلات البيانات والذكاء الاصطناعي الحية (MongoDB Aggregations)", {
+      ordersByStatus: ordersByStatus.map((s) => ({
+        status: s._id || "unknown",
+        count: s.count,
+        revenue: Math.round(s.revenue || 0),
+      })),
+      ordersByGovernorate: ordersByGovernorate.map((g) => ({
+        governorate: g._id || "غير محدد",
+        ordersCount: g.ordersCount,
+        revenue: Math.round(g.revenue || 0),
+      })),
+      topBrands: topBrands.map((b) => ({
+        brandName: b._id || "Arab Aura",
+        unitsSold: b.unitsSold,
+        revenue: Math.round(b.revenue || 0),
+      })),
+      aiTelemetry: {
+        totalScans: aiSummary.totalScans,
+        avgConfidencePercent: aiSummary.avgConfidence
+          ? Number((aiSummary.avgConfidence * 100).toFixed(1))
+          : 0,
+        avgInferenceTimeMs: aiSummary.avgInferenceTimeMs
+          ? Math.round(aiSummary.avgInferenceTimeMs)
+          : 0,
+        topDetectedObjects: topAiCategories.map((c) => ({
+          objectName: c._id,
+          scans: c.scans,
+          avgConfidencePercent: Number(((c.avgConfidence || 0) * 100).toFixed(1)),
+        })),
+      },
+    });
+  } catch (err: any) {
+    return sendError(res, err.message || "حدث خطأ أثناء تشغيل تحليلات البيانات", 500);
   }
 };

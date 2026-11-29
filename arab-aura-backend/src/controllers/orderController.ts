@@ -237,24 +237,51 @@ export const verifyOtp = async (req: Request, res: Response) => {
   }
 };
 
+// 🔄 آلة الحالات المعتمدة للطلب (Order State Machine — مطابق لمخطط الحالات Figure 4.8)
+export const ORDER_STATE_TRANSITIONS: Record<string, string[]> = {
+  pending: ["processing", "ready_for_collection", "collected_in_hub", "out_for_delivery", "cancelled"],
+  processing: ["ready_for_collection", "collected_in_hub", "out_for_delivery", "cancelled"],
+  ready_for_collection: ["collected_in_hub", "out_for_delivery", "delivered", "cancelled"],
+  collected_in_hub: ["out_for_delivery", "delivered", "cancelled"],
+  out_for_delivery: ["delivered", "cancelled"],
+  delivered: [],
+  cancelled: [],
+};
+
 export const updateOrderStatus = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { status, driverName } = req.body;
+    const { status, driverName, force } = req.body;
+
+    if (!status || !ORDER_STATE_TRANSITIONS[status]) {
+      return sendError(res, "حالة الطلب المطلوبة غير صالحة", 400);
+    }
 
     const query = id.match(/^[0-9a-fA-F]{24}$/)
       ? { $or: [{ _id: id }, { orderNumber: id }] }
       : { orderNumber: id };
 
-    const updatePayload: any = {};
-    if (status) updatePayload.status = status;
-    if (driverName) updatePayload.driverName = driverName;
-    if (status === "delivered") updatePayload.paymentStatus = "paid";
+    const existingOrder = await Order.findOne(query);
+    if (!existingOrder) return sendError(res, "الطلب غير موجود", 404);
 
-    const order = await Order.findOneAndUpdate(query, updatePayload, { new: true });
-    if (!order) return sendError(res, "الطلب غير موجود", 404);
+    // التحقق من صحة الانتقال في الـ State Machine (إلا في حالة التعديل القسري من السوبر أدمن)
+    if (!force && existingOrder.status !== status) {
+      const allowedNext = ORDER_STATE_TRANSITIONS[existingOrder.status] || [];
+      if (!allowedNext.includes(status)) {
+        return sendError(
+          res,
+          `انتقال غير مسموح في دورة الطلب: لا يمكن تحويل الطلب من (${existingOrder.status}) إلى (${status}).`,
+          400
+        );
+      }
+    }
 
-    return sendSuccess(res, "تم تحديث حالة الشحنة بنجاح", order);
+    existingOrder.status = status;
+    if (driverName) existingOrder.driverName = driverName;
+    if (status === "delivered") existingOrder.paymentStatus = "paid";
+    await existingOrder.save();
+
+    return sendSuccess(res, "تم تحديث حالة الشحنة بنجاح", existingOrder);
   } catch (err: any) {
     return sendError(res, err.message || "حدث خطأ في تحديث حالة الطلب", 500);
   }

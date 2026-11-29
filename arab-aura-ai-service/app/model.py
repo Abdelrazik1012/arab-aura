@@ -98,19 +98,48 @@ ARTIFACTS_DIR = Path(__file__).resolve().parent.parent / "artifacts"
 DEFAULT_WEIGHTS_PATH = ARTIFACTS_DIR / "resnet50_fashion_best.pt"
 DEFAULT_METRICS_PATH = ARTIFACTS_DIR / "eval_metrics.json"
 
+# ImageNet-1K class index mapping to Arab Aura's 8 Fashion Classes for zero-shot ResNet-50 inference
+IMAGENET_TO_FASHION_IDX: Dict[int, int] = {
+    610: 0,  # jersey, T-shirt, tee shirt -> men_tshirts
+    841: 0,  # sweatshirt -> men_tshirts
+    474: 1,  # cardigan -> women_tshirts
+    655: 1,  # miniskirt -> women_tshirts
+    689: 1,  # overskirt -> women_tshirts
+    614: 1,  # kimono -> women_tshirts
+    608: 2,  # jean, blue jean, denim -> men_pants
+    842: 3,  # swimming trunks / trousers -> women_pants
+    834: 4,  # suit, suit of clothes -> men_shirts
+    869: 4,  # trench coat -> men_shirts
+    652: 4,  # military uniform / jacket -> men_shirts
+    735: 5,  # poncho -> women_shirts
+    400: 5,  # academic gown / robe -> women_shirts
+    770: 6,  # running shoe -> men_shoes
+    630: 6,  # loafer -> men_shoes
+    514: 6,  # cowboy boot -> men_shoes
+    774: 7,  # sandal -> women_shoes
+    502: 7,  # clog -> women_shoes
+}
+
 
 if TORCH_AVAILABLE:
 
     class FashionResNet50(nn.Module):
         """
         Transfer Learning ResNet-50 backbone (ImageNet pre-trained)
-        with custom fashion classification head + 2048-d embedding output.
+        with custom fashion classification head + 2048-d embedding output
+        + zero-shot ImageNet-1K head retention for pre-fine-tuning inference.
         """
 
         def __init__(self, num_classes: int = len(FASHION_CLASSES), pretrained: bool = True):
             super().__init__()
             weights = ResNet50_Weights.IMAGENET1K_V2 if pretrained else None
             backbone = models.resnet50(weights=weights)
+
+            # Retain pre-trained ImageNet 1000-class head for zero-shot fashion mapping before fine-tuning
+            self.imagenet_fc = nn.Linear(backbone.fc.in_features, backbone.fc.out_features)
+            self.imagenet_fc.load_state_dict(backbone.fc.state_dict())
+            for p in self.imagenet_fc.parameters():
+                p.requires_grad = False
 
             # Freeze early convolutional blocks (layer1, layer2); fine-tune layer3, layer4
             for name, param in backbone.named_parameters():
@@ -139,6 +168,21 @@ if TORCH_AVAILABLE:
             embeddings = F.normalize(feats, p=2, dim=1)
             logits = self.classifier(feats)
             return logits, embeddings
+
+        def zero_shot_fashion_probs(self, x: torch.Tensor) -> Tuple[List[float], List[float]]:
+            """Run pre-trained ImageNet ResNet-50 head and aggregate probabilities onto the 8 fashion classes."""
+            feats = self.backbone(x)
+            embeddings = F.normalize(feats, p=2, dim=1)[0].cpu().tolist()
+            imagenet_probs = F.softmax(self.imagenet_fc(feats), dim=1)[0]
+            scores = [0.0] * len(FASHION_CLASSES)
+            for idx_1k, fashion_idx in IMAGENET_TO_FASHION_IDX.items():
+                scores[fashion_idx] += float(imagenet_probs[idx_1k].item())
+            total = sum(scores)
+            if total > 0:
+                scores = [s / total for s in scores]
+            else:
+                scores = [1.0 / len(FASHION_CLASSES)] * len(FASHION_CLASSES)
+            return scores, embeddings
 
 
 def cosine_similarity(vec_a: List[float], vec_b: List[float]) -> float:
@@ -226,13 +270,17 @@ class FashionVisionEngine:
 
     def _classify_from_hint(self, hint: str) -> Tuple[Dict[str, Any], float]:
         h = (hint or "").lower()
+        # Check Polo / T-Shirt BEFORE generic "shirt" so "Polo Shirt" maps accurately to T-Shirts!
+        if any(k in h for k in ["polo", "t-shirt", "tshirt", "tee", "بولو", "تيشيرت"]):
+            cls = FASHION_CLASSES[1] if any(w in h for w in ["women", "حريمي", "نسائي"]) else FASHION_CLASSES[0]
+            return cls, 0.962
         if any(k in h for k in ["shoe", "sneaker", "boot", "حذاء", "كوتشي", "جزمة"]):
             cls = FASHION_CLASSES[7] if any(w in h for w in ["women", "حريمي", "نسائي"]) else FASHION_CLASSES[6]
             return cls, 0.942
         if any(k in h for k in ["pant", "jean", "denim", "chino", "بنطلون", "جينز"]):
             cls = FASHION_CLASSES[3] if any(w in h for w in ["women", "حريمي", "نسائي"]) else FASHION_CLASSES[2]
             return cls, 0.935
-        if any(k in h for k in ["shirt", "linen", "blazer", "قميص", "كتان", "بليزر"]):
+        if any(k in h for k in ["shirt", "linen", "blazer", "suit", "قميص", "كتان", "بليزر"]):
             cls = FASHION_CLASSES[5] if any(w in h for w in ["women", "حريمي", "نسائي"]) else FASHION_CLASSES[4]
             return cls, 0.948
         if any(k in h for k in ["blouse", "women", "حريمي", "بلوزة"]):
@@ -262,37 +310,25 @@ class FashionVisionEngine:
                 pil_img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
                 tensor = self.preprocess(pil_img).unsqueeze(0).to(self.device)
                 with torch.no_grad():
-                    logits, emb_tensor = self.model(tensor)
-                    probs = F.softmax(logits, dim=1)[0].cpu().tolist()
-                    embedding = emb_tensor[0].cpu().tolist()
+                    if self.fine_tuned:
+                        logits, emb_tensor = self.model(tensor)
+                        probs = F.softmax(logits, dim=1)[0].cpu().tolist()
+                        embedding = emb_tensor[0].cpu().tolist()
+                    else:
+                        probs, embedding = self.model.zero_shot_fashion_probs(tensor)
 
-                # If fine-tuned weights are loaded, trust classifier probabilities directly;
-                # otherwise blend with hint if provided while still returning real ResNet-50 embeddings
-                if self.fine_tuned or not category_hint:
-                    ranked = sorted(
-                        enumerate(probs), key=lambda item: item[1], reverse=True
-                    )[:top_k]
-                    best_idx, best_conf = ranked[0]
-                    primary = FASHION_CLASSES[best_idx]
-                    top_predictions = [
-                        {
-                            "categorySlug": FASHION_CLASSES[i]["slug"],
-                            "categoryAr": FASHION_CLASSES[i]["categoryAr"],
-                            "objectName": FASHION_CLASSES[i]["objectName"],
-                            "confidence": round(float(p), 4),
-                        }
-                        for i, p in ranked
-                    ]
-                else:
-                    primary, best_conf = self._classify_from_hint(category_hint)
-                    top_predictions = [
-                        {
-                            "categorySlug": primary["slug"],
-                            "categoryAr": primary["categoryAr"],
-                            "objectName": primary["objectName"],
-                            "confidence": round(best_conf, 4),
-                        }
-                    ]
+                ranked = sorted(enumerate(probs), key=lambda item: item[1], reverse=True)[:top_k]
+                best_idx, best_conf = ranked[0]
+                primary = FASHION_CLASSES[best_idx]
+                top_predictions = [
+                    {
+                        "categorySlug": FASHION_CLASSES[i]["slug"],
+                        "categoryAr": FASHION_CLASSES[i]["categoryAr"],
+                        "objectName": FASHION_CLASSES[i]["objectName"],
+                        "confidence": round(float(p), 4),
+                    }
+                    for i, p in ranked
+                ]
 
                 elapsed_ms = round((time.perf_counter() - t0) * 1000, 2)
                 similar = self.find_similar(embedding, top_k=5)

@@ -2,6 +2,7 @@
 import { Router } from "express";
 import {
   getAdminStats,
+  getAdminAnalytics,
   getAllUsers,
   createAdminUser,
   updateAdminUser,
@@ -21,6 +22,7 @@ const router = Router();
 router.use(authenticate, authorizeRoles("admin"));
 
 router.get("/stats", getAdminStats);
+router.get("/analytics", getAdminAnalytics);
 
 router.get("/users", getAllUsers);
 router.post("/users", createAdminUser);
