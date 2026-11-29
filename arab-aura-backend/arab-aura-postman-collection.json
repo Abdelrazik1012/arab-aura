@@ -770,18 +770,34 @@
           }
         },
         {
-          "name": "AI Product Object Recognition",
+          "name": "AI Product Object Recognition (ResNet-50)",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"imageUrl\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\"\n}"
+              "raw": "{\n  \"imageUrl\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"categoryHint\": \"Polo Shirt\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/ai/recognize-object",
               "host": ["{{baseUrl}}"],
               "path": ["ai", "recognize-object"]
+            }
+          }
+        },
+        {
+          "name": "AI Duplicate & Similar Product Detection (Cosine Similarity)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"تيشيرت بولو قطن مصري\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"category\": \"men_tshirts\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/check-duplicate",
+              "host": ["{{baseUrl}}"],
+              "path": ["ai", "check-duplicate"]
             }
           }
         }

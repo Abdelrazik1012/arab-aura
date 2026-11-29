@@ -36,12 +36,34 @@ services:
       - JWT_EXPIRES_IN=7d
       - CORS_ORIGIN=*
       - CLIENT_URL=http://localhost
+      - AI_SERVICE_URL=${AI_SERVICE_URL:-http://ai-service:8001}
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/api/health"]
       interval: 15s
       timeout: 5s
       retries: 3
       start_period: 10s
+    networks:
+      - aura-network
+
+  # 🤖 خدمة الذكاء الاصطناعي والتعرف على الملابس (ResNet-50 + Cosine Similarity - FastAPI)
+  ai-service:
+    build:
+      context: ./arab-aura-ai-service
+      dockerfile: Dockerfile
+    container_name: arab_aura_ai_service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      - PORT=8001
+      - RESNET_PRETRAINED=true
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8001/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     networks:
       - aura-network
 

@@ -20,6 +20,8 @@ import {
   CheckIcon,
   SparklesIcon,
   LightningIcon,
+  CameraIcon,
+  CloseIcon,
 } from "../../components/Icons";
 
 interface ColorOption {
@@ -74,6 +76,59 @@ export const CustomerProductsPage: React.FC = () => {
   const [maxPrice, setMaxPrice] = useState<number>(2500);
   const [minRating, setMinRating] = useState<number>(0);
   const [backendProducts, setBackendProducts] = useState<Product[]>([]);
+
+  // 📷 بحث بالصورة عبر الذكاء الاصطناعي (AI Object Recognition - ResNet-50)
+  const [showVisualSearchModal, setShowVisualSearchModal] = useState(false);
+  const [visualImagePreview, setVisualImagePreview] = useState<string>("");
+  const [visualHint, setVisualHint] = useState<string>("");
+  const [visualLoading, setVisualLoading] = useState(false);
+  const [visualResult, setVisualResult] = useState<any>(null);
+  const [visualError, setVisualError] = useState<string>("");
+
+  const handleVisualImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setVisualError("");
+    setVisualResult(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setVisualImagePreview(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRunVisualSearch = async () => {
+    if (!visualImagePreview) {
+      setVisualError(
+        lang === "ar"
+          ? "يرجى اختيار أو التقاط صورة لقطعة ملابس أولاً"
+          : "Please upload or capture a fashion image first",
+      );
+      return;
+    }
+    setVisualLoading(true);
+    setVisualError("");
+    try {
+      const res = await api.post("/ai/recognize-object", {
+        imageBase64: visualImagePreview,
+        categoryHint: visualHint,
+      });
+      if (res.data?.success && res.data?.data) {
+        setVisualResult(res.data.data);
+      }
+    } catch (err: any) {
+      setVisualError(
+        err?.response?.data?.message ||
+          (lang === "ar"
+            ? "تعذر تحليل الصورة حالياً، يرجى المحاولة مرة أخرى"
+            : "Could not analyze image right now"),
+      );
+    } finally {
+      setVisualLoading(false);
+    }
+  };
 
   useEffect(() => {
     const fetchLiveProducts = async () => {
@@ -466,6 +521,15 @@ export const CustomerProductsPage: React.FC = () => {
               />
               <SearchIcon className="absolute left-2.5 rtl:right-2.5 rtl:left-auto top-2.5 text-slate-400 w-3.5 h-3.5 pointer-events-none" />
             </div>
+
+            <button
+              onClick={() => setShowVisualSearchModal(true)}
+              className="p-2 px-3 border rounded-full text-xs font-black bg-indigo-600 text-white border-indigo-500 shadow-sm hover:bg-indigo-700 transition cursor-pointer shrink-0 flex items-center gap-1"
+              title={lang === "ar" ? "بحث بالصورة (ResNet-50 AI)" : "Visual Search (ResNet-50 AI)"}
+            >
+              <CameraIcon className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{lang === "ar" ? "بحث بالصورة" : "AI Scan"}</span>
+            </button>
 
             <button
               onClick={() => setShowFilterModal(!showFilterModal)}
@@ -1065,6 +1129,167 @@ export const CustomerProductsPage: React.FC = () => {
           <span className="text-[10px] font-bold">{lang === "ar" ? "حسابي" : "Profile"}</span>
         </button>
       </nav>
+
+      {/* 📷 مودال البحث بالصورة والتعرف على المنتجات (AI Object Recognition - ResNet-50) */}
+      {showVisualSearchModal && (
+        <div className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div
+            className={`w-full max-w-lg rounded-3xl border shadow-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4 ${
+              isDarkMode
+                ? "bg-slate-900 border-slate-700 text-white"
+                : "bg-white border-slate-200 text-slate-900"
+            }`}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-xl bg-indigo-500/15 text-indigo-400">
+                  <CameraIcon className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-black text-base">
+                    {lang === "ar"
+                      ? "التعرف على الملابس بالذكاء الاصطناعي"
+                      : "AI Fashion Object Recognition"}
+                  </h3>
+                  <p className="text-[11px] opacity-65">
+                    ResNet-50 Transfer Learning • 2048-d Cosine Similarity
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowVisualSearchModal(false)}
+                className="p-1.5 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <CloseIcon className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <label
+                className={`block border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition ${
+                  isDarkMode
+                    ? "border-slate-700 hover:border-indigo-500 bg-slate-950/60"
+                    : "border-slate-300 hover:border-indigo-500 bg-slate-50"
+                }`}
+              >
+                {visualImagePreview ? (
+                  <img
+                    src={visualImagePreview}
+                    alt="Uploaded preview"
+                    className="max-h-48 mx-auto rounded-xl object-contain"
+                  />
+                ) : (
+                  <div className="py-4 space-y-1.5">
+                    <CameraIcon className="w-8 h-8 mx-auto text-indigo-400" />
+                    <p className="text-xs font-black">
+                      {lang === "ar"
+                        ? "اضغط لرفع صورة قطعة ملابس أو التقاطها بالكاميرا"
+                        : "Click to upload or capture a fashion item photo"}
+                    </p>
+                    <p className="text-[11px] opacity-60">JPG, PNG, WEBP</p>
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleVisualImageSelect}
+                  className="hidden"
+                />
+              </label>
+
+              <input
+                type="text"
+                value={visualHint}
+                onChange={(e) => setVisualHint(e.target.value)}
+                placeholder={
+                  lang === "ar"
+                    ? "وصف اختياري (مثلاً: قميص كتان، بنطلون جينز، كوتشي...)"
+                    : "Optional hint (e.g. denim jeans, linen shirt, sneakers...)"
+                }
+                className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold outline-none ${
+                  isDarkMode
+                    ? "bg-slate-950 border-slate-700 text-white"
+                    : "bg-slate-50 border-slate-300 text-slate-900"
+                }`}
+              />
+
+              {visualError && (
+                <p className="text-xs font-bold text-rose-500 text-center">{visualError}</p>
+              )}
+
+              <button
+                type="button"
+                disabled={visualLoading}
+                onClick={handleRunVisualSearch}
+                className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                <SparklesIcon className="w-4 h-4" />
+                <span>
+                  {visualLoading
+                    ? lang === "ar"
+                      ? "جاري تحليل الصورة ومطابقة الكتالوج..."
+                      : "Analyzing image & matching catalog..."
+                    : lang === "ar"
+                      ? "تحليل الصورة والبحث عن منتجات مشابهة"
+                      : "Recognize Item & Find Matches"}
+                </span>
+              </button>
+            </div>
+
+            {visualResult && (
+              <div
+                className={`p-4 rounded-2xl border space-y-3 ${
+                  isDarkMode
+                    ? "bg-slate-950/80 border-indigo-500/30"
+                    : "bg-indigo-50/70 border-indigo-200"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <span className="text-[10px] font-black text-indigo-400 uppercase block">
+                      {visualResult.modelArchitecture || "ResNet-50"}
+                    </span>
+                    <h4 className="font-black text-sm">
+                      {visualResult.category} — {visualResult.objectName}
+                    </h4>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    {visualResult.confidencePercent} • {visualResult.inferenceTimeMs}ms
+                  </span>
+                </div>
+
+                {Array.isArray(visualResult.detectedLabels) && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {visualResult.detectedLabels.map((lbl: string, idx: number) => (
+                      <span
+                        key={idx}
+                        className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-500/15 text-indigo-300"
+                      >
+                        #{lbl}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (visualResult.categorySlug) {
+                      setSelectedCategory(visualResult.categorySlug);
+                    }
+                    setShowVisualSearchModal(false);
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs transition cursor-pointer"
+                >
+                  {lang === "ar"
+                    ? `تصفية المتجر حسب (${visualResult.category})`
+                    : `Filter Store by (${visualResult.category})`}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 🔹 الفوتر الموحد للمنصة */}
       <GlobalFooter />

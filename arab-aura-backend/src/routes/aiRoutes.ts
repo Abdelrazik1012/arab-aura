@@ -5,6 +5,7 @@ import {
   queryMarketAssistant,
   generateSellerPost,
   recognizeProductObject,
+  checkDuplicateProduct,
   virtualTryOn,
 } from "../controllers/aiController";
 import { aiRateLimiter } from "../middleware/security";
@@ -15,6 +16,7 @@ router.post("/product-insights", aiRateLimiter, getProductAiInsights);
 router.post("/market-assistant", aiRateLimiter, queryMarketAssistant);
 router.post("/generate-post", aiRateLimiter, generateSellerPost);
 router.post("/recognize-object", aiRateLimiter, recognizeProductObject);
+router.post("/check-duplicate", aiRateLimiter, checkDuplicateProduct);
 router.post("/virtual-tryon", aiRateLimiter, virtualTryOn);
 
 export default router;
