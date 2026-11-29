@@ -31,3 +31,9 @@ Thumbs.db
 # Test reports
 playwright-report/
 test-results/
+
+# Python cache & ML artifacts
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
