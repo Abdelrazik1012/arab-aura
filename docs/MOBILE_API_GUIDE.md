@@ -232,3 +232,67 @@ class AuraApiClient {
    `https://raw.githubusercontent.com/Abdelrazik1012/arab-aura/main/arab-aura-backend/arab-aura-postman-collection.json`
 3. Set collection variable `baseUrl` = `https://arab-aura.vercel.app/api`.
 4. Run **Login** (`customer@aura.com` / `password123`) and copy the returned `token` into the `token` variable.
+
+---
+
+## 10. Account Role Detection & Admin Role-Play Guide
+
+### A. How the App Distinguishes Account Types (`data.user.role`)
+Every authentication response (`POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/google`, and `GET /api/auth/me`) returns an exact lowercase `role` string inside `data.user.role` (and inside the signed JWT payload):
+
+```json
+{
+  "success": true,
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIs...",
+    "user": {
+      "id": "67a1...",
+      "name": "Ahmed Customer",
+      "email": "customer@aura.com",
+      "role": "customer",
+      "walletBalance": 2500,
+      "profileCompleted": true
+    }
+  }
+}
+```
+
+There are **exactly 5 roles** in the database & RBAC middleware:
+
+| `user.role` | Arabic Name | Mobile Home Screen / Permissions |
+|---|---|---|
+| `"customer"` | مستهلك / عميل | Marketplace Catalog, AI Visual Search, Virtual Try-On, Cart, Checkout, Order Tracking, Wallet |
+| `"seller"` | تاجر / براند | Seller Dashboard, Products CRUD, AI Duplicate Check, Social Scraping, Order Prep, Wallet |
+| `"collector"` | مسؤول تجميع (Hub) | Micro-Hub Dashboard, Incoming Orders, Batch Consolidation (`POST /hubs/consolidate`), Assign Driver |
+| `"driver"` | كابتن توصيل | Assigned Deliveries, Live GPS (`PUT /driver/location`), Doorstep OTP Verification (`POST /orders/:id/verify-otp`), Wallet |
+| `"admin"` | مدير النظام | Full Super Admin Dashboard, MongoDB Analytics, ResNet-50 Evaluation, User/Brand Approval + **Admin Role-Play** |
+
+> **Account Status Check:** If an Admin suspends any user (`status: "suspended"`), `POST /api/auth/login` immediately rejects the login with **`403 Forbidden`** — handle `403` by showing an "Account Suspended" alert.
+
+### B. Flutter Role-Based Router Example
+```dart
+String getHomeRouteForRole(String role) {
+  switch (role.toLowerCase()) {
+    case 'admin':
+      return '/admin/dashboard';
+    case 'seller':
+      return '/seller/dashboard';
+    case 'collector':
+      return '/collector/dashboard';
+    case 'driver':
+      return '/driver/dashboard';
+    case 'customer':
+    default:
+      return '/customer/home';
+  }
+}
+```
+
+### C. How Admin "Role-Play" (Role Switching) Works
+- **Only users who logged in with `role == "admin"`** have access to Role-Play. Regular users (`customer`, `seller`, `collector`, `driver`) **never** see the role switcher.
+- When an Admin signs in:
+  1. Store a local flag: `isOriginalAdmin = true` alongside the Admin's `token`.
+  2. The Backend RBAC middleware (`authorizeRoles`) **already grants `"admin"` tokens access** to Seller, Collector, Driver, and Customer endpoints — so the Admin can preview/test any role screen using the same Admin JWT (or switch into any role's UI view seamlessly).
+  3. Show a floating Role Switcher bar **only when** `isOriginalAdmin == true` **and** the user is logged in (hide it completely on `/login`, `/register`, and `/landing`).
+  4. **Mandatory Logout Rule:** When the Admin taps **Logout**, clear `token`, `user`, `role`, and **`isOriginalAdmin = false`** immediately so the floating role switcher disappears completely.
+
