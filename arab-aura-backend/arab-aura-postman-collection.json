@@ -1,1024 +1,2996 @@
 {
   "info": {
-    "name": "3ARB AURA (عرب أورا) - Complete Full-Stack REST API v2.0",
+    "name": "3ARB AURA (عرب أورا) - Split Mobile & Web Frontend REST API v2.1",
     "_postman_id": "arab-aura-api-v2-complete",
-    "description": "Complete production Postman Collection for Arab Aura (3ARB AURA) — Egyptian Multi-Vendor Fashion Marketplace, Micro-Hub Logistics, AI Virtual Try-On, Wallet, WhatsApp/Email OTP Recovery & Super Admin Control API.",
+    "description": "Cleanly split into 2 top-level folders: (1) Mobile App APIs (organized by Mobile Role/Screen with auto-token logins) and (2) Web Frontend & Admin Portal APIs. Base URL: https://arab-aura.vercel.app/api",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "https://arab-aura.vercel.app/api", "type": "string" },
-    { "key": "token", "value": "", "type": "string" },
-    { "key": "productId", "value": "", "type": "string" },
-    { "key": "orderId", "value": "", "type": "string" },
-    { "key": "userId", "value": "", "type": "string" },
-    { "key": "brandId", "value": "", "type": "string" }
+    {
+      "key": "baseUrl",
+      "value": "https://arab-aura.vercel.app/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "brandId",
+      "value": "",
+      "type": "string"
+    }
   ],
   "item": [
     {
-      "name": "0. System Health Check",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/health",
-          "host": ["{{baseUrl}}"],
-          "path": ["health"]
-        }
-      }
-    },
-    {
-      "name": "1. Authentication & Password Recovery",
+      "name": "📱 1. Mobile App APIs (تطبيق الموبايل الشامل)",
+      "description": "Everything the Mobile App (Flutter / Android / iOS) needs — organized cleanly by screen & role, with 1-click Login requests that auto-save {{token}}.",
       "item": [
         {
-          "name": "Register New Account",
-          "event": [
+          "name": "1.1 Auth, Role Detection, OTP Recovery & Push Token",
+          "description": "Mobile authentication (returns data.user.role: customer | seller | collector | driver | admin), Email/WhatsApp OTP recovery, Profile, and FCM/APNs push token.",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
-                ]
+              "name": "Login - Customer (customer@aura.com) [Auto-saves Token]",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"customer@aura.com\",\n  \"password\": \"password123\",\n  \"deviceToken\": \"fcm_sample_mobile_token_001\",\n  \"deviceType\": \"android\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Login - Seller (seller@aura.com) [Auto-saves Token]",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"seller@aura.com\",\n  \"password\": \"password123\",\n  \"deviceToken\": \"fcm_sample_mobile_token_001\",\n  \"deviceType\": \"android\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Login - Driver (driver@aura.com) [Auto-saves Token]",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"driver@aura.com\",\n  \"password\": \"password123\",\n  \"deviceToken\": \"fcm_sample_mobile_token_001\",\n  \"deviceType\": \"android\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Login - Collector (collector@aura.com) [Auto-saves Token]",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"collector@aura.com\",\n  \"password\": \"password123\",\n  \"deviceToken\": \"fcm_sample_mobile_token_001\",\n  \"deviceType\": \"android\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Login - Admin (Role-Play Master Key) (admin@aura.com) [Auto-saves Token]",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@aura.com\",\n  \"password\": \"password123\",\n  \"deviceToken\": \"fcm_sample_mobile_token_001\",\n  \"deviceType\": \"android\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Register New Account",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"أحمد محمود\",\n  \"username\": \"ahmed_new\",\n  \"email\": \"ahmed.new@gmail.com\",\n  \"password\": \"SecurePass123\",\n  \"phone\": \"01012345678\",\n  \"role\": \"customer\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Continue with Google",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"user.google@gmail.com\",\n  \"name\": \"Google User\",\n  \"role\": \"customer\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/google",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "google"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Forgot Password (Email OTP)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"customer@aura.com\",\n  \"method\": \"email\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Forgot Password (WhatsApp Phone OTP)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"01012345678\",\n  \"method\": \"whatsapp\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Verify Reset OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"customer@aura.com\",\n  \"otpCode\": \"123456\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/verify-otp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "verify-otp"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Reset Password with OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"customer@aura.com\",\n  \"otpCode\": \"123456\",\n  \"newPassword\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Current User Profile (Me & Role Check)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "me"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Profile (Name, Avatar, Phone, Password, Social Links)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"عبد الرازق بدر (المدير التنفيذي)\",\n  \"phone\": \"01092242607\",\n  \"avatar\": \"\",\n  \"socialLinks\": {\n    \"instagram\": \"https://instagram.com/arabaura\",\n    \"facebook\": \"https://facebook.com/arabaura\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "profile"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Mobile FCM Device Token",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"deviceToken\": \"fcm_token_sample_abc123\",\n  \"deviceType\": \"android\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/device-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "device-token"
+                  ]
+                }
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"أحمد محمود\",\n  \"username\": \"ahmed_new\",\n  \"email\": \"ahmed.new@gmail.com\",\n  \"password\": \"SecurePass123\",\n  \"phone\": \"01012345678\",\n  \"role\": \"customer\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "register"]
-            }
-          }
+          ]
         },
         {
-          "name": "Login (Auto-saves Bearer Token)",
-          "event": [
+          "name": "1.2 Customer App (Storefront, AI Camera Scan, Try-On, Orders & Wallet)",
+          "description": "All endpoints for Customer mobile screens: catalog browsing, ResNet-50 Visual Search (Base64/URL), Virtual Try-On, checkout, order tracking, and wallet.",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
-                ]
+              "name": "Get Product Categories",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products/categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "categories"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get All Products (Filters & Pagination)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && Array.isArray(res.data) && res.data.length > 0) { pm.collectionVariables.set('productId', res.data[0]._id); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products?page=1&limit=20&category=all",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "category",
+                      "value": "all"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Product By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Product Reviews",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}/reviews",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}",
+                    "reviews"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Add Product Review",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rating\": 5,\n  \"comment\": \"خامة ممتازة وتوصيل سريع جداً!\",\n  \"sizeBought\": \"L\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}/reviews",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}",
+                    "reviews"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Visual Search - Camera/Gallery (ResNet-50)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"imageUrl\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"categoryHint\": \"Polo Shirt\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/recognize-object",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "recognize-object"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Virtual Try-On Studio",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productTitle\": \"تيشيرت بولو قطن مصري\",\n  \"category\": \"polo\",\n  \"price\": 550,\n  \"height\": \"178\",\n  \"weight\": \"76\",\n  \"skinTone\": \"wheat\",\n  \"fitPreference\": \"regular\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/virtual-tryon",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "virtual-tryon"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Product Size & Style Insights",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productTitle\": \"تيشيرت بولو قطن مصري\",\n  \"height\": 178,\n  \"weight\": 76,\n  \"age\": 24,\n  \"skinTone\": \"wheat\",\n  \"fitPreference\": \"regular\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/product-insights",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "product-insights"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Order (Standard / Express)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.orderNumber) { pm.collectionVariables.set('orderId', res.data.orderNumber); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shippingType\": \"standard\",\n  \"paymentMethod\": \"cod\",\n  \"shippingAddress\": {\n    \"fullName\": \"أحمد عبد العزيز\",\n    \"phone\": \"01012345678\",\n    \"governorate\": \"الجيزة\",\n    \"city\": \"6 أكتوبر\",\n    \"address\": \"حي الأشجار - عمارة 14\"\n  },\n  \"items\": [\n    {\n      \"productTitle\": \"تيشيرت بولو قطن مصري\",\n      \"brandName\": \"Town Team\",\n      \"unitPrice\": 550,\n      \"quantity\": 1,\n      \"size\": \"L\",\n      \"color\": \"أبيض قطني\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get My Orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "my-orders"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Track Order By ID or OrderNumber",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get My Wallet & Transactions",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/wallet/my-wallet",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wallet",
+                    "my-wallet"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Deposit to Wallet",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"paymentMethod\": \"vodafone_cash\",\n  \"reference\": \"VOD-99102\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/wallet/deposit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wallet",
+                    "deposit"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Withdraw from Wallet",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 200,\n  \"paymentMethod\": \"instapay\",\n  \"accountDetail\": \"01092242607\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/wallet/withdraw",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wallet",
+                    "withdraw"
+                  ]
+                }
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"identifier\": \"admin@aura.com\",\n  \"password\": \"password123\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
-            }
-          }
+          ]
         },
         {
-          "name": "Continue with Google",
-          "event": [
+          "name": "1.3 Driver App (Deliveries, Live GPS & Doorstep OTP)",
+          "description": "All endpoints for Delivery Driver mobile screens: assigned deliveries, earnings, live GPS coordinates, and 4-digit doorstep OTP verification + auto wallet settlement.",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
-                ]
+              "name": "Get Assigned Deliveries",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/driver/deliveries",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "driver",
+                    "deliveries"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Driver Metrics",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/driver/metrics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "driver",
+                    "metrics"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Driver Live GPS Location",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"lat\": 30.0074,\n  \"lng\": 30.9733,\n  \"isOnline\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/driver/location",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "driver",
+                    "location"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Verify Delivery Doorstep OTP & Settle Payouts",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"otpCode\": \"4821\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}/verify-otp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}",
+                    "verify-otp"
+                  ]
+                }
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"user.google@gmail.com\",\n  \"name\": \"Google User\",\n  \"role\": \"customer\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/google",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "google"]
-            }
-          }
+          ]
         },
         {
-          "name": "Forgot Password (Email OTP)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"customer@aura.com\",\n  \"method\": \"email\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/forgot-password",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "forgot-password"]
-            }
-          }
-        },
-        {
-          "name": "Forgot Password (WhatsApp Phone OTP)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"phone\": \"01012345678\",\n  \"method\": \"whatsapp\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/forgot-password",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "forgot-password"]
-            }
-          }
-        },
-        {
-          "name": "Verify Reset OTP",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"identifier\": \"customer@aura.com\",\n  \"otpCode\": \"123456\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/verify-otp",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "verify-otp"]
-            }
-          }
-        },
-        {
-          "name": "Reset Password with OTP",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"identifier\": \"customer@aura.com\",\n  \"otpCode\": \"123456\",\n  \"newPassword\": \"password123\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/reset-password",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "reset-password"]
-            }
-          }
-        },
-        {
-          "name": "Get Current User Profile (Me)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/auth/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "me"]
-            }
-          }
-        },
-        {
-          "name": "Update Profile (Name, Avatar, Phone, Password, Social Links)",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"عبد الرازق بدر (المدير التنفيذي)\",\n  \"phone\": \"01092242607\",\n  \"avatar\": \"\",\n  \"socialLinks\": {\n    \"instagram\": \"https://instagram.com/arabaura\",\n    \"facebook\": \"https://facebook.com/arabaura\"\n  }\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/profile",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "profile"]
-            }
-          }
-        },
-        {
-          "name": "Update Mobile FCM Device Token",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"deviceToken\": \"fcm_token_sample_abc123\",\n  \"deviceType\": \"android\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/device-token",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "device-token"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "2. Products Catalog & Reviews",
-      "item": [
-        {
-          "name": "Get Product Categories",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/products/categories",
-              "host": ["{{baseUrl}}"],
-              "path": ["products", "categories"]
-            }
-          }
-        },
-        {
-          "name": "Get All Products (Filters & Pagination)",
-          "event": [
+          "name": "1.4 Collector App (Micro-Hub Batch Consolidation)",
+          "description": "All endpoints for Micro-Hub Collector screens: active hubs, hub orders, multi-vendor batch consolidation, and driver dispatch.",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && Array.isArray(res.data) && res.data.length > 0) { pm.collectionVariables.set('productId', res.data[0]._id); }"
-                ]
+              "name": "Get All Active Micro-Hubs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/hubs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Collector Hub Metrics",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/hubs/metrics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs",
+                    "metrics"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Collector Orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/hubs/collector/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs",
+                    "collector",
+                    "orders"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Consolidate Orders into Smart Batch Package",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"packageId\": \"PKG-OCT-9001\",\n  \"orderIds\": [\"{{orderId}}\"]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/hubs/consolidate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs",
+                    "consolidate"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Assign Driver to Batch Package",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"packageId\": \"PKG-OCT-9001\",\n  \"driverName\": \"الكابتن أحمد محمود\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/hubs/assign-driver",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs",
+                    "assign-driver"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Hub Packages by Hub Code",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/hubs/HUB-OCT-01/packages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs",
+                    "HUB-OCT-01",
+                    "packages"
+                  ]
+                }
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/products?page=1&limit=20&category=all",
-              "host": ["{{baseUrl}}"],
-              "path": ["products"],
-              "query": [
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "20" },
-                { "key": "category", "value": "all" }
-              ]
-            }
-          }
+          ]
         },
         {
-          "name": "Get Product By ID",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/products/{{productId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["products", "{{productId}}"]
-            }
-          }
-        },
-        {
-          "name": "Create Product (Seller / Admin)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titleAr\": \"تيشيرت قطن مصري أوفر سايز\",\n  \"titleEn\": \"Oversized Egyptian Cotton Tee\",\n  \"category\": \"men_tshirts\",\n  \"price\": 499,\n  \"oldPrice\": 650,\n  \"stock\": 35,\n  \"image\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"descriptionAr\": \"خامة قطن مصري 100% فاخرة ومريحة للاستخدام اليومي.\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/products",
-              "host": ["{{baseUrl}}"],
-              "path": ["products"]
-            }
-          }
-        },
-        {
-          "name": "Update Product (Seller / Admin)",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"price\": 450,\n  \"stock\": 40\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/products/{{productId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["products", "{{productId}}"]
-            }
-          }
-        },
-        {
-          "name": "Delete Product (Seller / Admin)",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/products/{{productId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["products", "{{productId}}"]
-            }
-          }
-        },
-        {
-          "name": "Get Product Reviews",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/products/{{productId}}/reviews",
-              "host": ["{{baseUrl}}"],
-              "path": ["products", "{{productId}}", "reviews"]
-            }
-          }
-        },
-        {
-          "name": "Add Product Review",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"خامة ممتازة وتوصيل سريع جداً!\",\n  \"sizeBought\": \"L\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/products/{{productId}}/reviews",
-              "host": ["{{baseUrl}}"],
-              "path": ["products", "{{productId}}", "reviews"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "3. Orders & Doorstep OTP Verification",
-      "item": [
-        {
-          "name": "Create Order (Standard / Express)",
-          "event": [
+          "name": "1.5 Seller App (Catalog CRUD & AI Duplicate Guard)",
+          "description": "All endpoints for Seller mobile screens: KPIs, catalog CRUD, AI Cosine Similarity duplicate check, order status updates, and AI marketing copy.",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data && res.data.orderNumber) { pm.collectionVariables.set('orderId', res.data.orderNumber); }"
-                ]
+              "name": "Get Seller Dashboard Metrics",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/seller/metrics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "seller",
+                    "metrics"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Seller Products",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/seller/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "seller",
+                    "products"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Product (Seller / Admin)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titleAr\": \"تيشيرت قطن مصري أوفر سايز\",\n  \"titleEn\": \"Oversized Egyptian Cotton Tee\",\n  \"category\": \"men_tshirts\",\n  \"price\": 499,\n  \"oldPrice\": 650,\n  \"stock\": 35,\n  \"image\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"descriptionAr\": \"خامة قطن مصري 100% فاخرة ومريحة للاستخدام اليومي.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Product (Seller / Admin)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price\": 450,\n  \"stock\": 40\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Product (Seller / Admin)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Duplicate & Similar Product Detection (Cosine Similarity)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"تيشيرت بولو قطن مصري\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"category\": \"men_tshirts\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/check-duplicate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "check-duplicate"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Order Status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"out_for_delivery\",\n  \"driverName\": \"الكابتن أحمد محمود\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}",
+                    "status"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Market Assistant (Seller Trends)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"ما هي أكثر ألوان التيشيرتات طلباً في 6 أكتوبر والشيخ زايد؟\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/market-assistant",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "market-assistant"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Social Marketing Post Generator",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productName\": \"تيشيرت قطن أوفر سايز\",\n  \"price\": 499,\n  \"platform\": \"instagram\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/generate-post",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "generate-post"
+                  ]
+                }
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"shippingType\": \"standard\",\n  \"paymentMethod\": \"cod\",\n  \"shippingAddress\": {\n    \"fullName\": \"أحمد عبد العزيز\",\n    \"phone\": \"01012345678\",\n    \"governorate\": \"الجيزة\",\n    \"city\": \"6 أكتوبر\",\n    \"address\": \"حي الأشجار - عمارة 14\"\n  },\n  \"items\": [\n    {\n      \"productTitle\": \"تيشيرت بولو قطن مصري\",\n      \"brandName\": \"Town Team\",\n      \"unitPrice\": 550,\n      \"quantity\": 1,\n      \"size\": \"L\",\n      \"color\": \"أبيض قطني\"\n    }\n  ]\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["orders"]
-            }
-          }
-        },
-        {
-          "name": "Get My Orders",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/orders/my-orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["orders", "my-orders"]
-            }
-          }
-        },
-        {
-          "name": "Track Order By ID or OrderNumber",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/orders/{{orderId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["orders", "{{orderId}}"]
-            }
-          }
-        },
-        {
-          "name": "Update Order Status",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"out_for_delivery\",\n  \"driverName\": \"الكابتن أحمد محمود\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/orders/{{orderId}}/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["orders", "{{orderId}}", "status"]
-            }
-          }
-        },
-        {
-          "name": "Verify Delivery Doorstep OTP & Settle Payouts",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"otpCode\": \"4821\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/orders/{{orderId}}/verify-otp",
-              "host": ["{{baseUrl}}"],
-              "path": ["orders", "{{orderId}}", "verify-otp"]
-            }
-          }
+          ]
         }
       ]
     },
     {
-      "name": "4. Wallet & Financial Transactions",
+      "name": "🌐 2. Web Frontend & Admin Portal APIs (الفرونت إند ولوحة الإدارة)",
+      "description": "Complete REST API endpoints for the Web Frontend (React) and Super Admin Control Center.",
       "item": [
         {
-          "name": "Get My Wallet & Transactions",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/wallet/my-wallet",
-              "host": ["{{baseUrl}}"],
-              "path": ["wallet", "my-wallet"]
-            }
-          }
-        },
-        {
-          "name": "Deposit to Wallet",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"amount\": 500,\n  \"paymentMethod\": \"vodafone_cash\",\n  \"reference\": \"VOD-99102\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/wallet/deposit",
-              "host": ["{{baseUrl}}"],
-              "path": ["wallet", "deposit"]
-            }
-          }
-        },
-        {
-          "name": "Withdraw from Wallet",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"amount\": 200,\n  \"paymentMethod\": \"instapay\",\n  \"accountDetail\": \"01092242607\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/wallet/withdraw",
-              "host": ["{{baseUrl}}"],
-              "path": ["wallet", "withdraw"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "5. Seller Operations & Social Scraping",
-      "item": [
-        {
-          "name": "Get Seller Dashboard Metrics",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/seller/metrics",
-              "host": ["{{baseUrl}}"],
-              "path": ["seller", "metrics"]
-            }
-          }
-        },
-        {
-          "name": "Get Seller Products",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/seller/products",
-              "host": ["{{baseUrl}}"],
-              "path": ["seller", "products"]
-            }
-          }
-        },
-        {
-          "name": "Scrape Social Media Catalog (Instagram / Facebook / TikTok)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"platform\": \"instagram\",\n  \"profileUrl\": \"https://instagram.com/townteam_egypt\",\n  \"consentAgreed\": true\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/seller/scrape-social",
-              "host": ["{{baseUrl}}"],
-              "path": ["seller", "scrape-social"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "6. Collector & Micro-Hub Logistics",
-      "item": [
-        {
-          "name": "Get All Active Micro-Hubs",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/hubs",
-              "host": ["{{baseUrl}}"],
-              "path": ["hubs"]
-            }
-          }
-        },
-        {
-          "name": "Get Collector Hub Metrics",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/hubs/metrics",
-              "host": ["{{baseUrl}}"],
-              "path": ["hubs", "metrics"]
-            }
-          }
-        },
-        {
-          "name": "Get Collector Orders",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/hubs/collector/orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["hubs", "collector", "orders"]
-            }
-          }
-        },
-        {
-          "name": "Consolidate Orders into Smart Batch Package",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"packageId\": \"PKG-OCT-9001\",\n  \"orderIds\": [\"{{orderId}}\"]\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/hubs/consolidate",
-              "host": ["{{baseUrl}}"],
-              "path": ["hubs", "consolidate"]
-            }
-          }
-        },
-        {
-          "name": "Assign Driver to Batch Package",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"packageId\": \"PKG-OCT-9001\",\n  \"driverName\": \"الكابتن أحمد محمود\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/hubs/assign-driver",
-              "host": ["{{baseUrl}}"],
-              "path": ["hubs", "assign-driver"]
-            }
-          }
-        },
-        {
-          "name": "Get Hub Packages by Hub Code",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/hubs/HUB-OCT-01/packages",
-              "host": ["{{baseUrl}}"],
-              "path": ["hubs", "HUB-OCT-01", "packages"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "7. Driver Delivery & GPS Tracking",
-      "item": [
-        {
-          "name": "Get Assigned Deliveries",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/driver/deliveries",
-              "host": ["{{baseUrl}}"],
-              "path": ["driver", "deliveries"]
-            }
-          }
-        },
-        {
-          "name": "Get Driver Metrics",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/driver/metrics",
-              "host": ["{{baseUrl}}"],
-              "path": ["driver", "metrics"]
-            }
-          }
-        },
-        {
-          "name": "Update Driver Live GPS Location",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"lat\": 30.0074,\n  \"lng\": 30.9733,\n  \"isOnline\": true\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/driver/location",
-              "host": ["{{baseUrl}}"],
-              "path": ["driver", "location"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "8. AI Fashion & Vision Engine",
-      "item": [
-        {
-          "name": "AI Product Size & Style Insights",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"productTitle\": \"تيشيرت بولو قطن مصري\",\n  \"height\": 178,\n  \"weight\": 76,\n  \"age\": 24,\n  \"skinTone\": \"wheat\",\n  \"fitPreference\": \"regular\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/ai/product-insights",
-              "host": ["{{baseUrl}}"],
-              "path": ["ai", "product-insights"]
-            }
-          }
-        },
-        {
-          "name": "AI Virtual Try-On Studio",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"productTitle\": \"تيشيرت بولو قطن مصري\",\n  \"category\": \"polo\",\n  \"price\": 550,\n  \"height\": \"178\",\n  \"weight\": \"76\",\n  \"skinTone\": \"wheat\",\n  \"fitPreference\": \"regular\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/ai/virtual-tryon",
-              "host": ["{{baseUrl}}"],
-              "path": ["ai", "virtual-tryon"]
-            }
-          }
-        },
-        {
-          "name": "AI Market Assistant (Seller Trends)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"query\": \"ما هي أكثر ألوان التيشيرتات طلباً في 6 أكتوبر والشيخ زايد؟\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/ai/market-assistant",
-              "host": ["{{baseUrl}}"],
-              "path": ["ai", "market-assistant"]
-            }
-          }
-        },
-        {
-          "name": "AI Social Marketing Post Generator",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"productName\": \"تيشيرت قطن أوفر سايز\",\n  \"price\": 499,\n  \"platform\": \"instagram\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/ai/generate-post",
-              "host": ["{{baseUrl}}"],
-              "path": ["ai", "generate-post"]
-            }
-          }
-        },
-        {
-          "name": "AI Product Object Recognition (ResNet-50)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"imageUrl\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"categoryHint\": \"Polo Shirt\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/ai/recognize-object",
-              "host": ["{{baseUrl}}"],
-              "path": ["ai", "recognize-object"]
-            }
-          }
-        },
-        {
-          "name": "AI Duplicate & Similar Product Detection (Cosine Similarity)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"تيشيرت بولو قطن مصري\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"category\": \"men_tshirts\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/ai/check-duplicate",
-              "host": ["{{baseUrl}}"],
-              "path": ["ai", "check-duplicate"]
-            }
-          }
-        },
-        {
-          "name": "Get Empirical ResNet-50 Model Evaluation Metrics",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/ai/model-metrics",
-              "host": ["{{baseUrl}}"],
-              "path": ["ai", "model-metrics"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "9. Super Admin Control Center",
-      "item": [
-        {
-          "name": "Get Live Platform Stats & KPIs",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/admin/stats",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "stats"]
-            }
-          }
-        },
-        {
-          "name": "Get MongoDB Aggregation Analytics & AI Telemetry",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/admin/analytics",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "analytics"]
-            }
-          }
-        },
-        {
-          "name": "List All Platform Users",
-          "event": [
+          "name": "2.0 System Health, Swagger UI & OpenAPI Docs",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && Array.isArray(res.data) && res.data.length > 0) { pm.collectionVariables.set('userId', res.data[0]._id); }"
-                ]
+              "name": "System Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Interactive Swagger UI Docs",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/docs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "docs"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "OpenAPI 3.0.3 Schema JSON",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/openapi.json",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "openapi.json"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Empirical ResNet-50 Model Evaluation Metrics",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/ai/model-metrics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "model-metrics"
+                  ]
+                }
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/admin/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "users"]
-            }
-          }
+          ]
         },
         {
-          "name": "Create User (Admin)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"متجر النيل الجديد\",\n  \"email\": \"nile.store@gmail.com\",\n  \"phone\": \"01055566677\",\n  \"role\": \"seller\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/admin/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "users"]
-            }
-          }
-        },
-        {
-          "name": "Update User Role or Status (Suspend / Activate)",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"active\",\n  \"role\": \"seller\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/admin/users/{{userId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "users", "{{userId}}"]
-            }
-          }
-        },
-        {
-          "name": "Delete User (Admin)",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/admin/users/{{userId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "users", "{{userId}}"]
-            }
-          }
-        },
-        {
-          "name": "List All Platform Orders",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/admin/orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "orders"]
-            }
-          }
-        },
-        {
-          "name": "Update Order (Admin)",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"processing\",\n  \"address\": \"حي الأشجار - 6 أكتوبر\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/admin/orders/{{orderId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "orders", "{{orderId}}"]
-            }
-          }
-        },
-        {
-          "name": "Delete Order (Admin)",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/admin/orders/{{orderId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "orders", "{{orderId}}"]
-            }
-          }
-        },
-        {
-          "name": "List All Brands & Store Contracts",
-          "event": [
+          "name": "2.1 Web Authentication & Password Recovery",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && Array.isArray(res.data) && res.data.length > 0) { pm.collectionVariables.set('brandId', res.data[0]._id); }"
-                ]
+              "name": "Register New Account",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"أحمد محمود\",\n  \"username\": \"ahmed_new\",\n  \"email\": \"ahmed.new@gmail.com\",\n  \"password\": \"SecurePass123\",\n  \"phone\": \"01012345678\",\n  \"role\": \"customer\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Login (Auto-saves Bearer Token)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"admin@aura.com\",\n  \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Continue with Google",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"user.google@gmail.com\",\n  \"name\": \"Google User\",\n  \"role\": \"customer\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/google",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "google"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Forgot Password (Email OTP)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"customer@aura.com\",\n  \"method\": \"email\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Forgot Password (WhatsApp Phone OTP)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"01012345678\",\n  \"method\": \"whatsapp\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Verify Reset OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"customer@aura.com\",\n  \"otpCode\": \"123456\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/verify-otp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "verify-otp"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Reset Password with OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"customer@aura.com\",\n  \"otpCode\": \"123456\",\n  \"newPassword\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Current User Profile (Me)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "me"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Profile (Name, Avatar, Phone, Password, Social Links)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"عبد الرازق بدر (المدير التنفيذي)\",\n  \"phone\": \"01092242607\",\n  \"avatar\": \"\",\n  \"socialLinks\": {\n    \"instagram\": \"https://instagram.com/arabaura\",\n    \"facebook\": \"https://facebook.com/arabaura\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "profile"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Mobile FCM Device Token",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"deviceToken\": \"fcm_token_sample_abc123\",\n  \"deviceType\": \"android\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/device-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "device-token"
+                  ]
+                }
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/admin/brands",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "brands"]
-            }
-          }
+          ]
         },
         {
-          "name": "Create Brand Contract (Admin)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"storeName\": \"براند كايرو ستايل\",\n  \"contractType\": \"شراكة براندات محلية\",\n  \"commissionRate\": \"10%\"\n}"
+          "name": "2.2 Web Products Catalog & Reviews",
+          "item": [
+            {
+              "name": "Get Product Categories",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products/categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "categories"
+                  ]
+                }
+              }
             },
-            "url": {
-              "raw": "{{baseUrl}}/admin/brands",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "brands"]
+            {
+              "name": "Get All Products (Filters & Pagination)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && Array.isArray(res.data) && res.data.length > 0) { pm.collectionVariables.set('productId', res.data[0]._id); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products?page=1&limit=20&category=all",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "category",
+                      "value": "all"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Product By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Product (Seller / Admin)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titleAr\": \"تيشيرت قطن مصري أوفر سايز\",\n  \"titleEn\": \"Oversized Egyptian Cotton Tee\",\n  \"category\": \"men_tshirts\",\n  \"price\": 499,\n  \"oldPrice\": 650,\n  \"stock\": 35,\n  \"image\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"descriptionAr\": \"خامة قطن مصري 100% فاخرة ومريحة للاستخدام اليومي.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Product (Seller / Admin)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price\": 450,\n  \"stock\": 40\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Product (Seller / Admin)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Product Reviews",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}/reviews",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}",
+                    "reviews"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Add Product Review",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rating\": 5,\n  \"comment\": \"خامة ممتازة وتوصيل سريع جداً!\",\n  \"sizeBought\": \"L\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}/reviews",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}",
+                    "reviews"
+                  ]
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "name": "Approve / Terminate Brand Contract",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"approved\"\n}"
+          "name": "2.3 Web Orders & Doorstep OTP Verification",
+          "item": [
+            {
+              "name": "Create Order (Standard / Express)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && res.data && res.data.orderNumber) { pm.collectionVariables.set('orderId', res.data.orderNumber); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shippingType\": \"standard\",\n  \"paymentMethod\": \"cod\",\n  \"shippingAddress\": {\n    \"fullName\": \"أحمد عبد العزيز\",\n    \"phone\": \"01012345678\",\n    \"governorate\": \"الجيزة\",\n    \"city\": \"6 أكتوبر\",\n    \"address\": \"حي الأشجار - عمارة 14\"\n  },\n  \"items\": [\n    {\n      \"productTitle\": \"تيشيرت بولو قطن مصري\",\n      \"brandName\": \"Town Team\",\n      \"unitPrice\": 550,\n      \"quantity\": 1,\n      \"size\": \"L\",\n      \"color\": \"أبيض قطني\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              }
             },
-            "url": {
-              "raw": "{{baseUrl}}/admin/brands/{{brandId}}/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["admin", "brands", "{{brandId}}", "status"]
+            {
+              "name": "Get My Orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "my-orders"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Track Order By ID or OrderNumber",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Order Status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"out_for_delivery\",\n  \"driverName\": \"الكابتن أحمد محمود\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}",
+                    "status"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Verify Delivery Doorstep OTP & Settle Payouts",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"otpCode\": \"4821\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{orderId}}/verify-otp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{orderId}}",
+                    "verify-otp"
+                  ]
+                }
+              }
             }
-          }
+          ]
+        },
+        {
+          "name": "2.4 Web Wallet & Financial Transactions",
+          "item": [
+            {
+              "name": "Get My Wallet & Transactions",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/wallet/my-wallet",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wallet",
+                    "my-wallet"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Deposit to Wallet",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"paymentMethod\": \"vodafone_cash\",\n  \"reference\": \"VOD-99102\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/wallet/deposit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wallet",
+                    "deposit"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Withdraw from Wallet",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 200,\n  \"paymentMethod\": \"instapay\",\n  \"accountDetail\": \"01092242607\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/wallet/withdraw",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "wallet",
+                    "withdraw"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.5 Web Seller Operations & Social Scraping",
+          "item": [
+            {
+              "name": "Get Seller Dashboard Metrics",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/seller/metrics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "seller",
+                    "metrics"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Seller Products",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/seller/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "seller",
+                    "products"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Scrape Social Media Catalog (Instagram / Facebook / TikTok)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"platform\": \"instagram\",\n  \"profileUrl\": \"https://instagram.com/townteam_egypt\",\n  \"consentAgreed\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/seller/scrape-social",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "seller",
+                    "scrape-social"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.6 Web Collector & Micro-Hub Logistics",
+          "item": [
+            {
+              "name": "Get All Active Micro-Hubs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/hubs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Collector Hub Metrics",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/hubs/metrics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs",
+                    "metrics"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Collector Orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/hubs/collector/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs",
+                    "collector",
+                    "orders"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Consolidate Orders into Smart Batch Package",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"packageId\": \"PKG-OCT-9001\",\n  \"orderIds\": [\"{{orderId}}\"]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/hubs/consolidate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs",
+                    "consolidate"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Assign Driver to Batch Package",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"packageId\": \"PKG-OCT-9001\",\n  \"driverName\": \"الكابتن أحمد محمود\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/hubs/assign-driver",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs",
+                    "assign-driver"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Hub Packages by Hub Code",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/hubs/HUB-OCT-01/packages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "hubs",
+                    "HUB-OCT-01",
+                    "packages"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.7 Web Driver Delivery & GPS Tracking",
+          "item": [
+            {
+              "name": "Get Assigned Deliveries",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/driver/deliveries",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "driver",
+                    "deliveries"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Driver Metrics",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/driver/metrics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "driver",
+                    "metrics"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Driver Live GPS Location",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"lat\": 30.0074,\n  \"lng\": 30.9733,\n  \"isOnline\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/driver/location",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "driver",
+                    "location"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.8 Web AI Fashion, Vision & ResNet-50 Metrics",
+          "item": [
+            {
+              "name": "AI Product Size & Style Insights",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productTitle\": \"تيشيرت بولو قطن مصري\",\n  \"height\": 178,\n  \"weight\": 76,\n  \"age\": 24,\n  \"skinTone\": \"wheat\",\n  \"fitPreference\": \"regular\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/product-insights",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "product-insights"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Virtual Try-On Studio",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productTitle\": \"تيشيرت بولو قطن مصري\",\n  \"category\": \"polo\",\n  \"price\": 550,\n  \"height\": \"178\",\n  \"weight\": \"76\",\n  \"skinTone\": \"wheat\",\n  \"fitPreference\": \"regular\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/virtual-tryon",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "virtual-tryon"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Market Assistant (Seller Trends)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"ما هي أكثر ألوان التيشيرتات طلباً في 6 أكتوبر والشيخ زايد؟\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/market-assistant",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "market-assistant"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Social Marketing Post Generator",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productName\": \"تيشيرت قطن أوفر سايز\",\n  \"price\": 499,\n  \"platform\": \"instagram\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/generate-post",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "generate-post"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Product Object Recognition (ResNet-50)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"imageUrl\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"categoryHint\": \"Polo Shirt\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/recognize-object",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "recognize-object"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "AI Duplicate & Similar Product Detection (Cosine Similarity)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"تيشيرت بولو قطن مصري\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600\",\n  \"category\": \"men_tshirts\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ai/check-duplicate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "check-duplicate"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Empirical ResNet-50 Model Evaluation Metrics",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/ai/model-metrics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ai",
+                    "model-metrics"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.9 Web Super Admin Control Center",
+          "item": [
+            {
+              "name": "Get Live Platform Stats & KPIs",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/stats",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "stats"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get MongoDB Aggregation Analytics & AI Telemetry",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/analytics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "analytics"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "List All Platform Users",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && Array.isArray(res.data) && res.data.length > 0) { pm.collectionVariables.set('userId', res.data[0]._id); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create User (Admin)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"متجر النيل الجديد\",\n  \"email\": \"nile.store@gmail.com\",\n  \"phone\": \"01055566677\",\n  \"role\": \"seller\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update User Role or Status (Suspend / Activate)",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"active\",\n  \"role\": \"seller\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete User (Admin)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "List All Platform Orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "orders"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Order (Admin)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"processing\",\n  \"address\": \"حي الأشجار - 6 أكتوبر\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/orders/{{orderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Order (Admin)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/orders/{{orderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "List All Brands & Store Contracts",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res && Array.isArray(res.data) && res.data.length > 0) { pm.collectionVariables.set('brandId', res.data[0]._id); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/brands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "brands"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Brand Contract (Admin)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"storeName\": \"براند كايرو ستايل\",\n  \"contractType\": \"شراكة براندات محلية\",\n  \"commissionRate\": \"10%\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/brands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "brands"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Approve / Terminate Brand Contract",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"approved\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/brands/{{brandId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "brands",
+                    "{{brandId}}",
+                    "status"
+                  ]
+                }
+              }
+            }
+          ]
         }
       ]
     }
