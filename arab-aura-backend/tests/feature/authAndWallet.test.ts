@@ -1,6 +1,15 @@
 // tests/feature/authAndWallet.test.ts
 import { describe, it, expect, vi } from "vitest";
-import { register, login, forgotPassword, verifyResetOtp, updateProfile } from "../../src/controllers/authController";
+import {
+  register,
+  login,
+  forgotPassword,
+  verifyResetOtp,
+  updateProfile,
+  refreshAccessToken,
+  logout,
+} from "../../src/controllers/authController";
+import { generateRefreshToken, hashToken } from "../../src/utils/jwt";
 import { deposit, withdraw } from "../../src/controllers/walletController";
 import { User } from "../../src/models/User";
 import { WalletTransaction } from "../../src/models/WalletTransaction";
@@ -273,5 +282,71 @@ describe("Auth & Wallet Financial Transactions Feature Tests", () => {
     expect(updatePayload.avatar).toBe("data:image/jpeg;base64,TESTAVATAR");
     expect(updatePayload.password).toBeDefined();
     expect(updatePayload.password).not.toBe("newAdminPassword2026"); // Must be bcrypt hashed
+  });
+
+  it("should rotate refreshToken and return fresh access & refresh tokens via POST /auth/refresh-token", async () => {
+    const initialRefresh = generateRefreshToken({
+      id: "user-ref-1",
+      email: "customer@aura.com",
+      role: "customer",
+      name: "Ahmed Customer",
+    });
+
+    const mockUser: any = {
+      _id: "user-ref-1",
+      name: "Ahmed Customer",
+      email: "customer@aura.com",
+      role: "customer",
+      status: "active",
+      walletBalance: 500,
+      refreshTokenHash: hashToken(initialRefresh),
+      save: vi.fn().mockResolvedValue(true),
+    };
+
+    vi.spyOn(User, "findById").mockResolvedValue(mockUser);
+
+    const req = { body: { refreshToken: initialRefresh }, headers: {} } as Request;
+    const res = createMockResponse();
+
+    await refreshAccessToken(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    const data = (res.json as any).mock.calls[0][0].data;
+    expect(data.token).toBeDefined();
+    expect(data.accessToken).toBe(data.token);
+    expect(data.refreshToken).toBeDefined();
+    expect(data.refreshToken).not.toBe(initialRefresh); // Rotated
+    expect(mockUser.save).toHaveBeenCalled();
+  });
+
+  it("should reject revoked refreshToken with HTTP 401 and revoke token on logout", async () => {
+    const oldRefresh = generateRefreshToken({
+      id: "user-ref-2",
+      email: "driver@aura.com",
+      role: "driver",
+      name: "Driver",
+    });
+
+    vi.spyOn(User, "findById").mockResolvedValue({
+      _id: "user-ref-2",
+      status: "active",
+      refreshTokenHash: undefined, // revoked after logout
+    } as any);
+
+    const req = { body: { refreshToken: oldRefresh }, headers: {} } as Request;
+    const res = createMockResponse();
+    await refreshAccessToken(req, res);
+    expect(res.status).toHaveBeenCalledWith(401);
+
+    const unsetSpy = vi.spyOn(User, "findByIdAndUpdate").mockResolvedValue({} as any);
+    const logoutReq = {
+      user: { id: "user-ref-2", email: "driver@aura.com", role: "driver", name: "Driver" },
+    } as AuthenticatedRequest;
+    const logoutRes = createMockResponse();
+    await logout(logoutReq, logoutRes);
+    expect(logoutRes.status).toHaveBeenCalledWith(200);
+    expect(unsetSpy).toHaveBeenCalledWith("user-ref-2", {
+      $unset: { refreshTokenHash: 1, deviceToken: 1 },
+    });
   });
 });

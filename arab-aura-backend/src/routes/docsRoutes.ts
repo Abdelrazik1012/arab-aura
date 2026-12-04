@@ -47,7 +47,13 @@ export const openApiSpec = {
       post: { tags: ["Auth"], summary: "Login with email or username", responses: { "200": { description: "Authenticated with JWT" }, "401": { description: "Invalid credentials" }, "403": { description: "Account suspended" } } },
     },
     "/auth/google": {
-      post: { tags: ["Auth"], summary: "Sign in or register via Google", responses: { "200": { description: "Authenticated with JWT" } } },
+      post: { tags: ["Auth"], summary: "Sign in or register via Google (returns access + refresh tokens)", responses: { "200": { description: "Authenticated with JWT + refreshToken" } } },
+    },
+    "/auth/refresh-token": {
+      post: { tags: ["Auth"], summary: "Rotate 30-day refreshToken to issue a new access token & refreshToken", responses: { "200": { description: "Fresh token pair issued" }, "401": { description: "Invalid, expired, or revoked refreshToken" } } },
+    },
+    "/auth/logout": {
+      post: { tags: ["Auth"], security: [{ bearerAuth: [] }], summary: "Revoke active refreshToken and clear push deviceToken", responses: { "200": { description: "Logged out and refresh token revoked" } } },
     },
     "/auth/forgot-password": {
       post: { tags: ["Auth"], summary: "Request 6-digit OTP via Email (Gmail) or WhatsApp (verifies DB existence first)", responses: { "200": { description: "OTP generated & dispatched" }, "404": { description: "Account not found" } } },

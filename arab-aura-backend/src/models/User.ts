@@ -31,9 +31,10 @@ export interface IUser extends Document {
     tiktok?: string;
     website?: string;
   };
-  // 🔑 استعادة كلمة المرور عبر الرمز
+  // 🔑 استعادة كلمة المرور عبر الرمز + توكن التحديث (Refresh Token)
   resetOtp?: string;
   resetOtpExpires?: Date;
+  refreshTokenHash?: string;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidate: string): Promise<boolean>;
@@ -90,6 +91,7 @@ const UserSchema = new Schema<IUser>(
     },
     resetOtp: { type: String },
     resetOtpExpires: { type: Date },
+    refreshTokenHash: { type: String },
   },
   { timestamps: true }
 );

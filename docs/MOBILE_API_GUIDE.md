@@ -57,8 +57,10 @@ Error responses (`400`, `401`, `403`, `404`, `500`):
 | Method | Endpoint | Auth | Request Body / Notes |
 |---|---|---|---|
 | `POST` | `/auth/register` | Public | `{ "name", "email", "password", "phone?", "username?", "role": "customer\|seller\|driver\|collector", "brandName?", "deviceToken?", "deviceType": "android\|ios" }` |
-| `POST` | `/auth/login` | Public | `{ "email": "customer@aura.com", "password": "password123", "deviceToken?", "deviceType?" }` (also accepts `username` or `identifier`). Returns `{ token, user }`. |
-| `POST` | `/auth/google` | Public | `{ "email", "name", "avatar?", "googleId?", "role?" }` |
+| `POST` | `/auth/login` | Public | `{ "email": "customer@aura.com", "password": "password123", "deviceToken?", "deviceType?" }` (also accepts `username` or `identifier`). Returns `{ token, accessToken, refreshToken, expiresIn: "7d", refreshExpiresIn: "30d", user }`. |
+| `POST` | `/auth/google` | Public | `{ "email", "name", "avatar?", "googleId?", "role?" }` — Returns `{ token, accessToken, refreshToken, user }`. |
+| `POST` | `/auth/refresh-token` | Public | `{ "refreshToken": "<30_DAY_REFRESH_TOKEN>" }` — Validates & **rotates** the refresh token, returning a brand-new `{ token, accessToken, refreshToken, user }`. Returns `401` if expired or revoked. |
+| `POST` | `/auth/logout` | Bearer | Revokes the active `refreshToken` in MongoDB and clears `deviceToken` so old refresh tokens can never be reused. |
 | `POST` | `/auth/forgot-password` | Public | `{ "identifier": "email_or_phone", "method": "email\|whatsapp" }` — Checks DB first (`404` if not registered). Sends 6-digit OTP via Gmail or returns WhatsApp deep link. **OTP is never exposed in response.** |
 | `POST` | `/auth/verify-otp` | Public | `{ "identifier", "otpCode": "123456" }` |
 | `POST` | `/auth/reset-password` | Public | `{ "identifier", "otpCode", "newPassword" }` |

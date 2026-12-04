@@ -4,6 +4,8 @@ import {
   register,
   login,
   googleAuth,
+  refreshAccessToken,
+  logout,
   getMe,
   updateProfile,
   updateDeviceToken,
@@ -19,6 +21,8 @@ const router = Router();
 router.post("/register", authRateLimiter, register);
 router.post("/login", authRateLimiter, login);
 router.post("/google", authRateLimiter, googleAuth);
+router.post("/refresh-token", authRateLimiter, refreshAccessToken);
+router.post("/logout", authenticate, logout);
 router.post("/forgot-password", authRateLimiter, forgotPassword);
 router.post("/verify-otp", authRateLimiter, verifyResetOtp);
 router.post("/reset-password", authRateLimiter, resetPasswordWithOtp);

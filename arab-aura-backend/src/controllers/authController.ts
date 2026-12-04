@@ -3,10 +3,37 @@ import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import { User } from "../models/User";
 import { Brand } from "../models/Brand";
-import { generateToken } from "../utils/jwt";
+import {
+  generateToken,
+  generateRefreshToken,
+  verifyRefreshToken,
+  hashToken,
+  JWT_EXPIRES_IN,
+  JWT_REFRESH_EXPIRES_IN,
+} from "../utils/jwt";
 import { sendSuccess, sendError } from "../utils/response";
 import { AuthenticatedRequest } from "../types";
 import { sendOtpEmail, generateWhatsAppOtpPayload } from "../services/notificationService";
+
+const issueTokenPair = async (user: any) => {
+  const payload = {
+    id: user._id.toString(),
+    email: user.email,
+    role: user.role,
+    name: user.name,
+  };
+  const token = generateToken(payload);
+  const refreshToken = generateRefreshToken(payload);
+  user.refreshTokenHash = hashToken(refreshToken);
+  await user.save();
+  return {
+    token,
+    accessToken: token,
+    refreshToken,
+    expiresIn: String(JWT_EXPIRES_IN),
+    refreshExpiresIn: String(JWT_REFRESH_EXPIRES_IN),
+  };
+};
 
 export const register = async (req: Request, res: Response) => {
   try {
@@ -84,12 +111,7 @@ export const register = async (req: Request, res: Response) => {
       await brand.save();
     }
 
-    const token = generateToken({
-      id: user._id.toString(),
-      email: user.email,
-      role: user.role,
-      name: user.name,
-    });
+    const tokens = await issueTokenPair(user);
 
     const profileCompleted = Boolean(user.phone && user.nationalId);
 
@@ -97,7 +119,7 @@ export const register = async (req: Request, res: Response) => {
       res,
       "تم إنشاء الحساب بنجاح",
       {
-        token,
+        ...tokens,
         user: {
           id: user._id,
           name: user.name,
@@ -177,20 +199,14 @@ export const login = async (req: Request, res: Response) => {
     if (deviceToken) {
       user.deviceToken = deviceToken;
       user.deviceType = deviceType || user.deviceType;
-      await user.save();
     }
 
-    const token = generateToken({
-      id: user._id.toString(),
-      email: user.email,
-      role: user.role,
-      name: user.name,
-    });
+    const tokens = await issueTokenPair(user);
 
     const profileCompleted = Boolean(user.phone && user.nationalId);
 
     return sendSuccess(res, "تم تسجيل الدخول بنجاح", {
-      token,
+      ...tokens,
       user: {
         id: user._id,
         name: user.name,
@@ -245,17 +261,12 @@ export const googleAuth = async (req: Request, res: Response) => {
       }
     }
 
-    const token = generateToken({
-      id: user._id.toString(),
-      email: user.email,
-      role: user.role,
-      name: user.name,
-    });
+    const tokens = await issueTokenPair(user);
 
     const profileCompleted = Boolean(user.phone && user.nationalId);
 
     return sendSuccess(res, "تم تسجيل الدخول بحساب Google بنجاح", {
-      token,
+      ...tokens,
       user: {
         id: user._id,
         name: user.name,
@@ -281,7 +292,7 @@ export const getMe = async (req: AuthenticatedRequest, res: Response) => {
       return sendError(res, "غير مصرح", 401);
     }
 
-    const user = await User.findById(req.user.id).select("-password");
+    const user = await User.findById(req.user.id).select("-password -refreshTokenHash");
     if (!user) {
       return sendError(res, "المستخدم غير موجود", 404);
     }
@@ -624,5 +635,85 @@ export const resetPasswordWithOtp = async (req: Request, res: Response) => {
     );
   } catch (err: any) {
     return sendError(res, err.message || "حدث خطأ أثناء إعادة تعيين كلمة المرور", 500);
+  }
+};
+
+/**
+ * 🔄 POST /api/auth/refresh-token
+ * يتحقق من صلاحية الـ Refresh Token ويُصدر Access Token + Refresh Token جديدين (Token Rotation)
+ */
+export const refreshAccessToken = async (req: Request, res: Response) => {
+  try {
+    const incomingToken =
+      req.body?.refreshToken ||
+      (req.headers["x-refresh-token"] as string | undefined);
+
+    if (!incomingToken || typeof incomingToken !== "string") {
+      return sendError(res, "يرجى إرسال الـ refreshToken في جسم الطلب", 400);
+    }
+
+    let decoded;
+    try {
+      decoded = verifyRefreshToken(incomingToken.trim());
+    } catch {
+      return sendError(res, "رمز التحديث (Refresh Token) غير صالح أو منتهي الصلاحية", 401);
+    }
+
+    const user = await User.findById(decoded.id);
+    if (!user) {
+      return sendError(res, "الحساب غير موجود", 404);
+    }
+
+    if (user.status === "suspended") {
+      return sendError(res, "تم إيقاف هذا الحساب من قِبل إدارة المنصة", 403);
+    }
+
+    if (!user.refreshTokenHash || user.refreshTokenHash !== hashToken(incomingToken.trim())) {
+      return sendError(
+        res,
+        "تم إلغاء أو استخدام رمز التحديث مسبقاً، يرجى تسجيل الدخول مرة أخرى",
+        401
+      );
+    }
+
+    const tokens = await issueTokenPair(user);
+
+    return sendSuccess(res, "تم تجديد التوكن بنجاح", {
+      ...tokens,
+      user: {
+        id: user._id,
+        name: user.name,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        avatar: user.avatar,
+        walletBalance: user.walletBalance || 0,
+      },
+    });
+  } catch (err: any) {
+    return sendError(res, err.message || "حدث خطأ أثناء تجديد التوكن", 500);
+  }
+};
+
+/**
+ * 🚪 POST /api/auth/logout
+ * يُبطل الـ Refresh Token المحفوظ في قاعدة البيانات ويمسح توكن إشعارات الموبايل اختيارياً
+ */
+export const logout = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    if (!req.user) {
+      return sendError(res, "غير مصرح", 401);
+    }
+
+    await User.findByIdAndUpdate(req.user.id, {
+      $unset: { refreshTokenHash: 1, deviceToken: 1 },
+    });
+
+    return sendSuccess(res, "تم تسجيل الخروج وإلغاء رمز التحديث بنجاح", {
+      loggedOut: true,
+    });
+  } catch (err: any) {
+    return sendError(res, err.message || "حدث خطأ أثناء تسجيل الخروج", 500);
   }
 };

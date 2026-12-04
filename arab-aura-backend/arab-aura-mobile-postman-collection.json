@@ -16,6 +16,11 @@
       "type": "string"
     },
     {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
       "key": "productId",
       "value": "",
       "type": "string"
@@ -50,7 +55,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "const res = pm.response.json();",
-                  "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                  "if (res && res.data) {",
+                  "  if (res.data.token) pm.collectionVariables.set('token', res.data.token);",
+                  "  if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "}"
                 ]
               }
             }
@@ -88,7 +96,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "const res = pm.response.json();",
-                  "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                  "if (res && res.data) {",
+                  "  if (res.data.token) pm.collectionVariables.set('token', res.data.token);",
+                  "  if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "}"
                 ]
               }
             }
@@ -126,7 +137,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "const res = pm.response.json();",
-                  "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                  "if (res && res.data) {",
+                  "  if (res.data.token) pm.collectionVariables.set('token', res.data.token);",
+                  "  if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "}"
                 ]
               }
             }
@@ -164,7 +178,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "const res = pm.response.json();",
-                  "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                  "if (res && res.data) {",
+                  "  if (res.data.token) pm.collectionVariables.set('token', res.data.token);",
+                  "  if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "}"
                 ]
               }
             }
@@ -202,7 +219,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "const res = pm.response.json();",
-                  "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                  "if (res && res.data) {",
+                  "  if (res.data.token) pm.collectionVariables.set('token', res.data.token);",
+                  "  if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "}"
                 ]
               }
             }
@@ -240,7 +260,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "const res = pm.response.json();",
-                  "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                  "if (res && res.data) {",
+                  "  if (res.data.token) pm.collectionVariables.set('token', res.data.token);",
+                  "  if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "}"
                 ]
               }
             }
@@ -278,7 +301,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "const res = pm.response.json();",
-                  "if (res && res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                  "if (res && res.data) {",
+                  "  if (res.data.token) pm.collectionVariables.set('token', res.data.token);",
+                  "  if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "}"
                 ]
               }
             }
@@ -489,6 +515,81 @@
               "path": [
                 "auth",
                 "device-token"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Refresh Access Token (Rotates Token & RefreshToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data) {",
+                  "  if (res.data.token) pm.collectionVariables.set('token', res.data.token);",
+                  "  if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh-token"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout (Revoke Refresh Token & Clear Push Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('token', '');",
+                  "pm.collectionVariables.set('refreshToken', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
               ]
             }
           }
