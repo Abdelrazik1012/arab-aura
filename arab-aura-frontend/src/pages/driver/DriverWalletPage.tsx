@@ -47,8 +47,7 @@ export const DriverWalletPage: React.FC = () => {
   const isRtl = lang === "ar";
 
   const handleLogout = () => {
-    authService.logout();
-    navigate("/login");
+    authService.confirmLogout(() => navigate("/login"));
   };
 
   const handleSettlementSubmit = (e: React.FormEvent) => {

@@ -321,8 +321,7 @@ export const AdminProfilePage: React.FC = () => {
 
   // 🚪 تسجيل الخروج النهائي وإغلاق وضع الأدمن بالكامل
   const handleLogoutAdmin = () => {
-    authService.logout();
-    navigate("/login", { replace: true });
+    authService.confirmLogout(() => navigate("/login", { replace: true }));
   };
 
   const initials = (name || "A")

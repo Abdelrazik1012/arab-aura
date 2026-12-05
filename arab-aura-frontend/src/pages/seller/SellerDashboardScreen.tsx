@@ -235,8 +235,7 @@ export const SellerDashboardScreen: React.FC = () => {
   };
 
   const handleLogout = () => {
-    authService.logout();
-    navigate("/login");
+    authService.confirmLogout(() => navigate("/login"));
   };
 
   return (

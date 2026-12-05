@@ -142,8 +142,7 @@ export const AdminFloatingWidget: React.FC = () => {
   };
 
   const handleExitAdminMode = () => {
-    authService.logout();
-    navigate("/login", { replace: true });
+    authService.confirmLogout(() => navigate("/login", { replace: true }));
   };
 
   return (

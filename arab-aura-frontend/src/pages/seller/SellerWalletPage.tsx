@@ -54,8 +54,7 @@ export const SellerWalletPage: React.FC = () => {
   }, []);
 
   const handleLogout = () => {
-    authService.logout();
-    navigate("/login");
+    authService.confirmLogout(() => navigate("/login"));
   };
 
   const handleWithdrawSubmit = (e: React.FormEvent) => {

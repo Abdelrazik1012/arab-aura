@@ -58,8 +58,7 @@ export const SellerBrandsPage: React.FC = () => {
   const isRtl = lang === "ar";
 
   const handleLogout = () => {
-    authService.logout();
-    navigate("/login");
+    authService.confirmLogout(() => navigate("/login"));
   };
 
   const handleSaveBrand = (e: React.FormEvent) => {

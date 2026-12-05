@@ -131,8 +131,7 @@ export const DriverOrdersPage: React.FC = () => {
   const isRtl = lang === "ar";
 
   const handleLogout = () => {
-    authService.logout();
-    navigate("/login");
+    authService.confirmLogout(() => navigate("/login"));
   };
 
   // دمج طلبات المنصة الحية في القمة أولاً مع شحنات السائق

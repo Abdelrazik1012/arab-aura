@@ -47,9 +47,10 @@ export const authService = {
     try {
       const response = await api.post("/auth/login", credentials);
       if (response.data?.success && response.data?.data) {
-        const { token, user } = response.data.data;
+        const { token, refreshToken, user } = response.data.data;
         const normalizedRole = user.role === "customer" ? "user" : user.role;
         localStorage.setItem("auth_token", token);
+        if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
         localStorage.setItem("user_data", JSON.stringify({ ...user, token }));
         localStorage.setItem("user_role", normalizedRole);
         localStorage.setItem("user_name", user.name || "");
@@ -232,8 +233,26 @@ export const authService = {
     return response.data;
   },
 
+  confirmLogout(onConfirmed?: () => void) {
+    if (typeof window !== "undefined" && (window as any).__auraLogoutModalMounted) {
+      window.dispatchEvent(
+        new CustomEvent("aura-request-logout", {
+          detail: { onConfirm: onConfirmed },
+        }),
+      );
+      return;
+    }
+    this.logout();
+    if (onConfirmed) onConfirmed();
+  },
+
   logout() {
+    const existingToken = localStorage.getItem("auth_token");
+    if (existingToken && !existingToken.startsWith("mock_")) {
+      api.post("/auth/logout").catch(() => {});
+    }
     localStorage.removeItem("auth_token");
+    localStorage.removeItem("refresh_token");
     localStorage.removeItem("user_data");
     localStorage.removeItem("user_role");
     localStorage.removeItem("user_name");

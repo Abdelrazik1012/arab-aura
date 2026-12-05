@@ -54,8 +54,9 @@ import AdminApprovalsPage from "./pages/admin/AdminApprovalsPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import AdminProfilePage from "./pages/admin/AdminProfilePage";
 
-// 🛡️ استدعاء ودجت التنقل السريع للأدمن
+// 🛡️ استدعاء ودجت التنقل السريع للأدمن ومودال تأكيد تسجيل الخروج
 import AdminFloatingWidget from "./components/AdminFloatingWidget";
+import LogoutConfirmModal from "./components/LogoutConfirmModal";
 
 // حماية وتوجيه المسارات مع إتاحة الوصول الشامل للأدمن لجميع الصفحات
 const RoleBasedRoute: React.FC<{
@@ -101,6 +102,8 @@ const AppContent: React.FC = () => {
     <>
       {/* 🛡️ زر عائم للتنقل السريع للأدمن عند معاينة الواجهات الأخرى */}
       <AdminFloatingWidget />
+      {/* 🔔 نافذة تأكيد تسجيل الخروج الموحدة لكافة الأدوار */}
+      <LogoutConfirmModal />
 
       <Routes>
         {/* 🌐 الشاشات العامة */}

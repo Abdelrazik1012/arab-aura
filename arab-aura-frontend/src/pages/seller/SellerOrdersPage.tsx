@@ -54,8 +54,7 @@ export const SellerOrdersPage: React.FC = () => {
   };
 
   const handleLogout = () => {
-    authService.logout();
-    navigate("/login");
+    authService.confirmLogout(() => navigate("/login"));
   };
 
   const filteredOrders = orders.filter((ord) => {

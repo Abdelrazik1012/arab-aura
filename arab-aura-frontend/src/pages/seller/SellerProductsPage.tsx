@@ -327,8 +327,7 @@ export const SellerProductsPage: React.FC = () => {
   const isRtl = lang === "ar";
 
   const handleLogout = () => {
-    authService.logout();
-    navigate("/login");
+    authService.confirmLogout(() => navigate("/login"));
   };
 
   const t = {

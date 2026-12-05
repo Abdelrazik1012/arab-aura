@@ -147,8 +147,7 @@ export const AdminNavBar: React.FC<AdminNavBarProps> = ({
   };
 
   const handleLogout = () => {
-    authService.logout();
-    navigate("/login", { replace: true });
+    authService.confirmLogout(() => navigate("/login", { replace: true }));
   };
 
   const isActive = (path: string) => location.pathname === path;

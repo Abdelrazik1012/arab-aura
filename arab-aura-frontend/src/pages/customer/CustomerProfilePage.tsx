@@ -145,8 +145,7 @@ export const CustomerProfilePage: React.FC = () => {
 
   // 🚪 دالة تسجيل الخروج المسئولة عن تنظيف الـ Storage وإغلاق وضع الأدمن بالكامل
   const handleLogout = () => {
-    authService.logout();
-    navigate("/login");
+    authService.confirmLogout(() => navigate("/login"));
   };
 
   const getStepIndex = (status: OrderStatus) => {
