@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import BrandLogo from "../components/BrandLogo";
-import { SunIcon, MoonIcon } from "../components/Icons";
+import { SunIcon, MoonIcon, EyeIcon, EyeOffIcon } from "../components/Icons";
 import { authService } from "../services/authService";
 
 type RoleType = "user" | "seller" | "driver" | "collector";
@@ -110,6 +110,8 @@ const RegisterFormScreen: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(true);
 
   const [taxCommercialNo, setTaxCommercialNo] = useState("");
@@ -619,16 +621,26 @@ const RegisterFormScreen: React.FC = () => {
                 <label className="block text-xs sm:text-sm font-bold mb-1.5">
                   {currentData.password}
                 </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className={`w-full px-3 py-2.5 rounded-xl border text-xs sm:text-sm outline-none transition ${
-                    isDarkMode
-                      ? "bg-[#1E293B] border-gray-700 text-white focus:border-cyan-400"
-                      : "bg-gray-50 border-gray-300 focus:border-[#41535D]"
-                  }`}
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className={`w-full px-3 py-2.5 ${lang === "ar" ? "pl-10" : "pr-10"} rounded-xl border text-xs sm:text-sm outline-none transition ${
+                      isDarkMode
+                        ? "bg-[#1E293B] border-gray-700 text-white focus:border-cyan-400"
+                        : "bg-gray-50 border-gray-300 focus:border-[#41535D]"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((p) => !p)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className={`absolute top-1/2 -translate-y-1/2 ${lang === "ar" ? "left-2.5" : "right-2.5"} p-1 rounded-lg opacity-70 hover:opacity-100 cursor-pointer`}
+                  >
+                    {showPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
+                  </button>
+                </div>
                 {errors.password && (
                   <p className="text-[11px] text-rose-500 font-bold mt-1">
                     {errors.password}
@@ -641,16 +653,26 @@ const RegisterFormScreen: React.FC = () => {
                 <label className="block text-xs sm:text-sm font-bold mb-1.5">
                   {currentData.confirmPassword}
                 </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className={`w-full px-3 py-2.5 rounded-xl border text-xs sm:text-sm outline-none transition ${
-                    isDarkMode
-                      ? "bg-[#1E293B] border-gray-700 text-white focus:border-cyan-400"
-                      : "bg-gray-50 border-gray-300 focus:border-[#41535D]"
-                  }`}
-                />
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className={`w-full px-3 py-2.5 ${lang === "ar" ? "pl-10" : "pr-10"} rounded-xl border text-xs sm:text-sm outline-none transition ${
+                      isDarkMode
+                        ? "bg-[#1E293B] border-gray-700 text-white focus:border-cyan-400"
+                        : "bg-gray-50 border-gray-300 focus:border-[#41535D]"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((p) => !p)}
+                    aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                    className={`absolute top-1/2 -translate-y-1/2 ${lang === "ar" ? "left-2.5" : "right-2.5"} p-1 rounded-lg opacity-70 hover:opacity-100 cursor-pointer`}
+                  >
+                    {showConfirmPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
+                  </button>
+                </div>
                 {errors.confirmPassword && (
                   <p className="text-[11px] text-rose-500 font-bold mt-1">
                     {errors.confirmPassword}

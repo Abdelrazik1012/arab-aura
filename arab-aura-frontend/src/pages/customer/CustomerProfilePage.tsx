@@ -27,6 +27,8 @@ import {
   ChatIcon,
   StoreIcon,
   InfoIcon,
+  EyeIcon,
+  EyeOffIcon,
 } from "../../components/Icons";
 
 export const CustomerProfilePage: React.FC = () => {
@@ -82,6 +84,11 @@ export const CustomerProfilePage: React.FC = () => {
 
   // 👤 بيانات المستخدم الحية المرتبطة بالحساب
   const [userInfo, setUserInfo] = useState(getInitialUserData);
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    newPass: false,
+    confirm: false,
+  });
 
   // 🔄 مزامنة بيانات الحساب الحية مباشرة من الباك إند
   useEffect(() => {
@@ -899,18 +906,28 @@ export const CustomerProfilePage: React.FC = () => {
                 >
                   {lang === "ar" ? "كلمة المرور الحالية:" : "Current Password:"}
                 </label>
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={securityData.currentPassword}
-                  onChange={(e) =>
-                    setSecurityData({
-                      ...securityData,
-                      currentPassword: e.target.value,
-                    })
-                  }
-                  className={`w-full p-3 border rounded-xl font-bold outline-none ${isDarkMode ? "bg-[#0F172A] border-slate-700 text-white" : "bg-slate-50 border-slate-300 text-black"}`}
-                />
+                <div className="relative">
+                  <input
+                    type={showPasswords.current ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={securityData.currentPassword}
+                    onChange={(e) =>
+                      setSecurityData({
+                        ...securityData,
+                        currentPassword: e.target.value,
+                      })
+                    }
+                    className={`w-full p-3 ${lang === "ar" ? "pl-10" : "pr-10"} border rounded-xl font-bold outline-none ${isDarkMode ? "bg-[#0F172A] border-slate-700 text-white" : "bg-slate-50 border-slate-300 text-black"}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswords((s) => ({ ...s, current: !s.current }))}
+                    aria-label="Toggle current password visibility"
+                    className={`absolute top-1/2 -translate-y-1/2 ${lang === "ar" ? "left-3" : "right-3"} p-1 opacity-70 hover:opacity-100 cursor-pointer`}
+                  >
+                    {showPasswords.current ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-1">
@@ -920,18 +937,28 @@ export const CustomerProfilePage: React.FC = () => {
                 >
                   {lang === "ar" ? "كلمة المرور الجديدة:" : "New Password:"}
                 </label>
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={securityData.newPassword}
-                  onChange={(e) =>
-                    setSecurityData({
-                      ...securityData,
-                      newPassword: e.target.value,
-                    })
-                  }
-                  className={`w-full p-3 border rounded-xl font-bold outline-none ${isDarkMode ? "bg-[#0F172A] border-slate-700 text-white" : "bg-slate-50 border-slate-300 text-black"}`}
-                />
+                <div className="relative">
+                  <input
+                    type={showPasswords.newPass ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={securityData.newPassword}
+                    onChange={(e) =>
+                      setSecurityData({
+                        ...securityData,
+                        newPassword: e.target.value,
+                      })
+                    }
+                    className={`w-full p-3 ${lang === "ar" ? "pl-10" : "pr-10"} border rounded-xl font-bold outline-none ${isDarkMode ? "bg-[#0F172A] border-slate-700 text-white" : "bg-slate-50 border-slate-300 text-black"}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswords((s) => ({ ...s, newPass: !s.newPass }))}
+                    aria-label="Toggle new password visibility"
+                    className={`absolute top-1/2 -translate-y-1/2 ${lang === "ar" ? "left-3" : "right-3"} p-1 opacity-70 hover:opacity-100 cursor-pointer`}
+                  >
+                    {showPasswords.newPass ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-1">
@@ -943,18 +970,28 @@ export const CustomerProfilePage: React.FC = () => {
                     ? "تأكيد كلمة المرور الجديدة:"
                     : "Confirm New Password:"}
                 </label>
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={securityData.confirmPassword}
-                  onChange={(e) =>
-                    setSecurityData({
-                      ...securityData,
-                      confirmPassword: e.target.value,
-                    })
-                  }
-                  className={`w-full p-3 border rounded-xl font-bold outline-none ${isDarkMode ? "bg-[#0F172A] border-slate-700 text-white" : "bg-slate-50 border-slate-300 text-black"}`}
-                />
+                <div className="relative">
+                  <input
+                    type={showPasswords.confirm ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={securityData.confirmPassword}
+                    onChange={(e) =>
+                      setSecurityData({
+                        ...securityData,
+                        confirmPassword: e.target.value,
+                      })
+                    }
+                    className={`w-full p-3 ${lang === "ar" ? "pl-10" : "pr-10"} border rounded-xl font-bold outline-none ${isDarkMode ? "bg-[#0F172A] border-slate-700 text-white" : "bg-slate-50 border-slate-300 text-black"}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswords((s) => ({ ...s, confirm: !s.confirm }))}
+                    aria-label="Toggle confirm password visibility"
+                    className={`absolute top-1/2 -translate-y-1/2 ${lang === "ar" ? "left-3" : "right-3"} p-1 opacity-70 hover:opacity-100 cursor-pointer`}
+                  >
+                    {showPasswords.confirm ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
             </div>
 

@@ -4,7 +4,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { authService } from "../services/authService";
 import BrandLogo from "../components/BrandLogo";
-import { SunIcon, MoonIcon } from "../components/Icons";
+import { SunIcon, MoonIcon, EyeIcon, EyeOffIcon } from "../components/Icons";
 
 const LoginScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -12,6 +12,7 @@ const LoginScreen: React.FC = () => {
   const { isDarkMode, toggleTheme } = useTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [showGoogleModal, setShowGoogleModal] = useState(false);
@@ -475,19 +476,39 @@ const LoginScreen: React.FC = () => {
                   />
                 </div>
 
-                <div>
+                <div className="relative">
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     required
                     placeholder={currentData.passwordPlaceholder}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className={`w-full px-4 py-3 rounded-2xl border text-sm outline-none transition-all ${
+                    className={`w-full px-4 py-3 ${lang === "ar" ? "pl-11" : "pr-11"} rounded-2xl border text-sm outline-none transition-all ${
                       isDarkMode
                         ? "bg-[#1E293B] border-gray-700 text-white focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
                         : "bg-gray-50 border-gray-300 text-[#1E293B] focus:border-[#41535D] focus:ring-2 focus:ring-[#41535D]/20 placeholder-gray-500"
                     }`}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={
+                      showPassword
+                        ? lang === "ar"
+                          ? "إخفاء كلمة السر"
+                          : "Hide password"
+                        : lang === "ar"
+                          ? "إظهار كلمة السر"
+                          : "Show password"
+                    }
+                    className={`absolute top-1/2 -translate-y-1/2 ${
+                      lang === "ar" ? "left-3" : "right-3"
+                    } p-1.5 rounded-lg opacity-70 hover:opacity-100 transition cursor-pointer ${
+                      isDarkMode ? "text-slate-300 hover:bg-slate-700/60" : "text-slate-600 hover:bg-slate-200/70"
+                    }`}
+                  >
+                    {showPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
+                  </button>
                 </div>
 
                 <div className="pt-1">
